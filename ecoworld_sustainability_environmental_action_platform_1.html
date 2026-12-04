@@ -1,0 +1,3405 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoWorld — Sustainability &amp; 3D Environmental Action Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =====================================================================
+       1. DESIGN TOKENS — DUAL-TONE EMERALD GREEN & ROYAL PURPLE
+       ===================================================================== */
+    :root {
+      --bg-base: #070d0b;
+      --bg-surface: #0d1613;
+      --bg-elevated: #13201c;
+      --bg-glass: rgba(13, 22, 19, 0.84);
+      --border-subtle: rgba(139, 92, 246, 0.24);
+      --border-emerald: rgba(16, 185, 129, 0.38);
+      --border-purple: rgba(168, 85, 247, 0.42);
+
+      --text-primary: #f8fafc;
+      --text-secondary: #a7b8b2;
+      --text-muted: #6b8079;
+
+      --emerald-400: #34d399;
+      --emerald-500: #10b981;
+      --emerald-600: #059669;
+      --purple-400: #c084fc;
+      --purple-500: #8b5cf6;
+      --purple-600: #7c3aed;
+      --danger: #f43f5e;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-xl: 24px;
+      --shadow-card: 0 18px 42px -12px rgba(0, 0, 0, 0.68);
+      --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+      --font-display: "Plus Jakarta Sans", "Inter", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+
+    html.light-mode {
+      --bg-base: #f3faf6;
+      --bg-surface: #ffffff;
+      --bg-elevated: #e7f4ee;
+      --bg-glass: rgba(255, 255, 255, 0.9);
+      --border-subtle: rgba(124, 58, 237, 0.2);
+      --border-emerald: rgba(5, 150, 105, 0.34);
+      --border-purple: rgba(124, 58, 237, 0.32);
+      --text-primary: #0b1914;
+      --text-secondary: #334e44;
+      --text-muted: #607c71;
+      --shadow-card: 0 14px 32px -10px rgba(11, 25, 20, 0.12);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      line-height: 1.5;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(16, 185, 129, 0.15), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(139, 92, 246, 0.16), transparent 40%),
+        radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.08), transparent 45%);
+    }
+
+    /* =====================================================================
+       2. APP SHELL — SIDEBAR + TOPBAR + MAIN WORKSPACE
+       ===================================================================== */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 268px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-right: 1px solid var(--border-subtle);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 40;
+      transition: transform 0.25s ease;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding-bottom: 1.2rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--emerald-500), var(--purple-600));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1rem;
+      box-shadow: 0 8px 22px rgba(139, 92, 246, 0.36);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, var(--emerald-400), var(--purple-400));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .nav-group {
+      margin-top: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .nav-label {
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--text-muted);
+      padding: 0.25rem 0.65rem;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 0.68rem 0.85rem;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: left;
+    }
+
+    .nav-btn:hover {
+      background: rgba(139, 92, 246, 0.12);
+      color: var(--text-primary);
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(139, 92, 246, 0.22));
+      border-color: var(--border-emerald);
+      color: var(--text-primary);
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.14);
+    }
+
+    .nav-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .nav-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 0.12rem 0.48rem;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.22);
+      color: var(--emerald-400);
+    }
+
+    .sidebar-footer {
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .xp-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-purple);
+      border-radius: var(--radius-md);
+      padding: 0.75rem;
+    }
+
+    .xp-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+
+    .xp-bar-track {
+      width: 100%;
+      height: 7px;
+      background: rgba(7, 13, 11, 0.65);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .xp-bar-fill {
+      height: 100%;
+      width: 68%;
+      background: linear-gradient(90deg, var(--emerald-500), var(--purple-500));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      padding: 0.48rem 0.7rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .cmd-trigger {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      padding: 0.46rem 0.9rem;
+      border-radius: var(--radius-md);
+      font-size: 0.82rem;
+      cursor: pointer;
+      min-width: 225px;
+      justify-content: space-between;
+      transition: border-color 0.2s ease;
+    }
+
+    .cmd-trigger:hover {
+      border-color: var(--purple-400);
+    }
+
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      padding: 0.12rem 0.42rem;
+      border-radius: 5px;
+      background: rgba(139, 92, 246, 0.22);
+      color: var(--purple-400);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .content-container {
+      width: 100%;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    /* =====================================================================
+       3. GLASS CARDS, BUTTONS, PILLS & 3D TILT ENGINE
+       ===================================================================== */
+    .glass-card {
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 1.45rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .glow-emerald { border-color: var(--border-emerald); }
+    .glow-purple { border-color: var(--border-purple); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.6rem 1.05rem;
+      border-radius: var(--radius-md);
+      font-size: 0.84rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.14s ease, opacity 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      text-decoration: none;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--emerald-500), var(--purple-600));
+      color: #ffffff;
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.26);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.94;
+      box-shadow: 0 10px 28px rgba(139, 92, 246, 0.36);
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      border-color: var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover { border-color: var(--emerald-400); }
+
+    .btn-emerald {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.42);
+      color: var(--emerald-400);
+    }
+
+    .btn-emerald:hover { background: rgba(16, 185, 129, 0.26); }
+
+    .btn-purple {
+      background: rgba(139, 92, 246, 0.18);
+      border-color: rgba(139, 92, 246, 0.44);
+      color: var(--purple-400);
+    }
+
+    .btn-purple:hover { background: rgba(139, 92, 246, 0.28); }
+
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: rgba(244, 63, 94, 0.42);
+      color: #fb7185;
+    }
+
+    .btn-sm {
+      padding: 0.38rem 0.72rem;
+      font-size: 0.76rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      padding: 0.24rem 0.72rem;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+
+    .pill-emerald {
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--emerald-400);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .pill-purple {
+      background: rgba(139, 92, 246, 0.18);
+      color: var(--purple-400);
+      border: 1px solid rgba(139, 92, 246, 0.38);
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, var(--emerald-400), var(--purple-400));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* CSS 3D Tilt Cards */
+    .tilt-3d {
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out, border-color 0.2s ease, box-shadow 0.2s ease;
+      overflow: hidden;
+    }
+
+    .tilt-3d::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        circle at var(--glare-x, 50%) var(--glare-y, 50%),
+        rgba(52, 211, 153, 0.18),
+        rgba(168, 85, 247, 0.08) 40%,
+        transparent 72%
+      );
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+
+    .tilt-3d:hover::after {
+      opacity: 1;
+    }
+
+    @keyframes floatIcon {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-5px) rotate(3deg); }
+    }
+
+    .floating-3d-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(139, 92, 246, 0.26));
+      border: 1px solid rgba(52, 211, 153, 0.36);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+      animation: floatIcon 3.6s ease-in-out infinite;
+    }
+
+    /* =====================================================================
+       4. HERO SECTION — 3D EARTH STAGE & BIOME CONTROLS
+       ===================================================================== */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 1.12fr;
+      gap: 1.65rem;
+      align-items: center;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 3vw, 2.65rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin: 0.7rem 0;
+    }
+
+    .hero-desc {
+      color: var(--text-secondary);
+      font-size: 0.96rem;
+      max-width: 56ch;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .biome-selector-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.55rem;
+    }
+
+    .biome-pill-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.62rem 0.85rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .biome-pill-btn:hover,
+    .biome-pill-btn.active {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(139, 92, 246, 0.24));
+      border-color: var(--emerald-400);
+      color: var(--text-primary);
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.16);
+    }
+
+    .earth-viewport {
+      position: relative;
+      width: 100%;
+      height: 410px;
+      border-radius: var(--radius-xl);
+      background:
+        radial-gradient(circle at 50% 48%, rgba(16, 185, 129, 0.18), rgba(139, 92, 246, 0.16) 45%, rgba(7, 13, 11, 0.96) 85%);
+      border: 1px solid var(--border-purple);
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+      box-shadow: inset 0 0 42px rgba(139, 92, 246, 0.18), 0 18px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .earth-viewport:active { cursor: grabbing; }
+
+    .earth-viewport canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .earth-hud-top {
+      position: absolute;
+      top: 0.85rem;
+      left: 0.85rem;
+      right: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .earth-controls {
+      display: flex;
+      gap: 0.35rem;
+      pointer-events: auto;
+    }
+
+    .earth-hud-bottom {
+      position: absolute;
+      bottom: 0.85rem;
+      left: 0.85rem;
+      right: 0.85rem;
+      background: rgba(7, 13, 11, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-emerald);
+      border-radius: var(--radius-md);
+      padding: 0.72rem 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      z-index: 5;
+    }
+
+    /* WebGL Fallback Visual */
+    .webgl-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.5rem;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.24), rgba(139, 92, 246, 0.2) 55%, rgba(7, 13, 11, 0.96));
+    }
+
+    /* =====================================================================
+       5. 3D KPI METRIC CARDS, QUICK STRIP, STREAK & PLEDGE WORKSPACE
+       ===================================================================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+    }
+
+    .kpi-card {
+      background: var(--bg-glass);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.1rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .kpi-card:hover { border-color: var(--emerald-400); }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      overflow: hidden;
+    }
+
+    .kpi-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--emerald-400), var(--purple-400));
+      transition: width 0.45s ease;
+    }
+
+    .quick-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+    }
+
+    .quick-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .engagement-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    .streak-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 0.4rem;
+      margin: 0.8rem 0;
+    }
+
+    .day-pill {
+      padding: 0.48rem 0.25rem;
+      border-radius: 10px;
+      text-align: center;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .day-pill.done {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: var(--emerald-400);
+      color: var(--emerald-400);
+      font-weight: 800;
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.38fr;
+      gap: 1.4rem;
+      align-items: start;
+    }
+
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 0.35rem;
+    }
+
+    .input-field, .select-field, .textarea-field {
+      width: 100%;
+      padding: 0.66rem 0.88rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      font-family: inherit;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .input-field:focus, .select-field:focus, .textarea-field:focus {
+      outline: none;
+      border-color: var(--emerald-400);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+    }
+
+    .pledge-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 0.78rem;
+      max-height: 540px;
+      overflow-y: auto;
+      padding-right: 0.25rem;
+    }
+
+    .pledge-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-left: 4px solid var(--emerald-500);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1.05rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      transition: transform 0.16s ease, border-color 0.2s ease;
+    }
+
+    .pledge-item:hover { border-color: var(--purple-400); }
+
+    .pledge-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .avatar-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--emerald-500), var(--purple-600));
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* =====================================================================
+       6. 3D IMPACT SIMULATOR & MINIATURE ECOSYSTEM (THREE.JS)
+       ===================================================================== */
+    .sim-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr;
+      gap: 1.4rem;
+      align-items: start;
+    }
+
+    .ecosystem-viewport {
+      position: relative;
+      width: 100%;
+      height: 350px;
+      border-radius: var(--radius-xl);
+      background: radial-gradient(circle at center, rgba(16, 185, 129, 0.16), rgba(139, 92, 246, 0.14) 50%, rgba(7, 13, 11, 0.96));
+      border: 1px solid var(--border-emerald);
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .ecosystem-viewport:active { cursor: grabbing; }
+
+    .ecosystem-viewport canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--emerald-500);
+      cursor: pointer;
+    }
+
+    /* =====================================================================
+       7. 3D INFOGRAPHICS GALLERY & VIDEO SECTION
+       ===================================================================== */
+    .infographic-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+      gap: 1.2rem;
+      perspective: 1100px;
+    }
+
+    .info-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-card);
+    }
+
+    .info-card:hover { border-color: var(--emerald-400); }
+
+    .video-frame {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: #000;
+      border: 1px solid var(--border-purple);
+    }
+
+    .video-frame iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    /* =====================================================================
+       8. LEDGER TABLE, MODALS & TOASTS
+       ===================================================================== */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 0.8rem 0.92rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    th {
+      background: var(--bg-elevated);
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    tr:hover td { background: rgba(139, 92, 246, 0.08); }
+
+    .view-section {
+      display: none;
+      animation: fadeUp 0.24s ease-out;
+    }
+
+    .view-section.active {
+      display: flex;
+      flex-direction: column;
+      gap: 1.45rem;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(3, 7, 6, 0.8);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 600px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-purple);
+      border-radius: var(--radius-xl);
+      padding: 1.5rem;
+      box-shadow: 0 24px 52px rgba(0, 0, 0, 0.7);
+    }
+
+    .toast-stack {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-width: 350px;
+    }
+
+    .toast {
+      padding: 0.78rem 1.05rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--emerald-400);
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+      animation: fadeUp 0.2s ease;
+    }
+
+    .toast.error { border-color: var(--danger); }
+
+    @media (max-width: 1140px) {
+      .hero-grid, .workspace-grid, .sim-layout, .engagement-grid {
+        grid-template-columns: 1fr;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 840px) {
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-menu-btn { display: inline-flex; }
+      .cmd-trigger { min-width: auto; }
+      .earth-viewport { height: 340px; }
+    }
+
+    @media (max-width: 520px) {
+      .kpi-grid, .biome-selector-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .floating-3d-badge { animation: none; }
+      .tilt-3d { transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ===================================================================
+         SIDEBAR NAVIGATION
+         =================================================================== -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div>
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">EW</div>
+          <div>
+            <div class="brand-title">EcoWorld</div>
+            <div class="brand-sub">3D Biosphere OS · v3.0</div>
+          </div>
+        </div>
+
+        <nav class="nav-group">
+          <div class="nav-label">Level 1 · Quick Access</div>
+          <button type="button" class="nav-btn active" data-view="dashboard" onclick="switchView('dashboard')">
+            <span class="nav-btn-left">
+              <span>🌍</span>
+              <span>3D Earth Dashboard</span>
+            </span>
+            <span id="navPledgeBadge" class="nav-badge">6</span>
+          </button>
+
+          <button type="button" class="nav-btn" data-view="media" onclick="switchView('media')">
+            <span class="nav-btn-left">
+              <span>🖼️</span>
+              <span>3D Infographics &amp; Film</span>
+            </span>
+          </button>
+
+          <div class="nav-label" style="margin-top: 0.65rem;">Level 2 · Advanced Tools</div>
+          <button type="button" class="nav-btn" data-view="simulator" onclick="switchView('simulator')">
+            <span class="nav-btn-left">
+              <span>🏝️</span>
+              <span>3D Impact Simulator</span>
+            </span>
+          </button>
+
+          <button type="button" class="nav-btn" data-view="ledger" onclick="switchView('ledger')">
+            <span class="nav-btn-left">
+              <span>📋</span>
+              <span>Pledge Ledger &amp; Cert</span>
+            </span>
+          </button>
+
+          <div class="nav-label" style="margin-top: 0.65rem;">Level 3 · Preferences</div>
+          <button type="button" class="nav-btn" data-view="settings" onclick="switchView('settings')">
+            <span class="nav-btn-left">
+              <span>⚙️</span>
+              <span>Workspace Settings</span>
+            </span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="xp-card">
+          <div class="xp-header">
+            <span id="rankLabel" style="color: var(--emerald-400);">Forest Guardian</span>
+            <span id="xpLabel" style="font-family: var(--font-mono); color: var(--purple-400);">340 XP</span>
+          </div>
+          <div class="xp-bar-track">
+            <div id="xpBarFill" class="xp-bar-fill"></div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-purple btn-sm" onclick="openCertModal()">
+          🏅 Generate PNG Certificate
+        </button>
+      </div>
+    </aside>
+
+    <!-- ===================================================================
+         MAIN WORKSPACE AREA
+         =================================================================== -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="mobile-menu-btn" onclick="toggleMobileSidebar()" aria-label="Toggle menu">☰</button>
+          <button type="button" class="cmd-trigger" onclick="openCmdModal()">
+            <span>🔍 Search views &amp; tools...</span>
+            <span class="kbd">Ctrl K</span>
+          </button>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleUnitsMode()" id="unitToggleBtn" title="Switch Metric / Imperial Units">
+            📏 Metric
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleThemeMode()" id="themeToggleBtn">
+            ☀️ Light
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="jumpToPledgeForm()">
+            + Take Eco Pledge
+          </button>
+        </div>
+      </header>
+
+      <main class="content-container">
+        <!-- ===============================================================
+             VIEW 1: 3D EARTH HERO DASHBOARD
+             =============================================================== -->
+        <section id="view-dashboard" class="view-section active">
+          <!-- Two-Column Hero Section -->
+          <div class="glass-card glow-emerald">
+            <div class="hero-grid">
+              <!-- Left Column: Mission Headline, CTAs & Biome Hotspots -->
+              <div>
+                <span class="pill pill-emerald">● Live 3D Planetary Telemetry</span>
+                <h1 class="hero-title">
+                  Restore Our Biosphere with <span class="gradient-text">Measurable Daily Action.</span>
+                </h1>
+                <p class="hero-desc">
+                  Explore our real-time Three.js 3D Earth surrounded by emerald-purple atmospheric glow, orbiting leaves, flapping butterflies, and interactive biome beacons. Log your eco-pledge to grow global impact.
+                </p>
+
+                <div class="hero-cta-row">
+                  <button type="button" class="btn btn-primary" onclick="jumpToPledgeForm()">
+                    🌱 Take Eco Pledge
+                  </button>
+                  <button type="button" class="btn btn-purple" onclick="switchView('simulator')">
+                    🏝️ Launch 3D Impact Lab
+                  </button>
+                </div>
+
+                <div style="font-size:0.74rem; font-family:var(--font-mono); color:var(--text-muted); margin-bottom:0.45rem;">
+                  INTERACTIVE 3D BIOME BEACONS (CLICK TO FOCUS GLOBE):
+                </div>
+                <div class="biome-selector-grid">
+                  <button type="button" class="biome-pill-btn active" data-biome="0" onclick="selectBiome(0)">
+                    <span>🌳 Amazon Rainforest</span>
+                    <span style="color:var(--emerald-400); font-family:var(--font-mono);">150B t</span>
+                  </button>
+                  <button type="button" class="biome-pill-btn" data-biome="1" onclick="selectBiome(1)">
+                    <span>🪸 Great Barrier Reef</span>
+                    <span style="color:var(--purple-400); font-family:var(--font-mono);">2,300km</span>
+                  </button>
+                  <button type="button" class="biome-pill-btn" data-biome="2" onclick="selectBiome(2)">
+                    <span>❄️ Arctic Cryosphere</span>
+                    <span style="color:var(--emerald-400); font-family:var(--font-mono);">80% Alb</span>
+                  </button>
+                  <button type="button" class="biome-pill-btn" data-biome="3" onclick="selectBiome(3)">
+                    <span>☀️ Sahara Solar Belt</span>
+                    <span style="color:var(--purple-400); font-family:var(--font-mono);">2.2MWh</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Right Column: Interactive Three.js 3D Earth -->
+              <div>
+                <div id="heroEarthContainer" class="earth-viewport">
+                  <div class="earth-hud-top">
+                    <span class="pill pill-purple">Three.js 3D Earth · Drag &amp; Click Beacons</span>
+                    <div class="earth-controls">
+                      <button type="button" class="btn btn-secondary btn-sm" onclick="zoomEarthCamera(-0.45)" title="Zoom In">+</button>
+                      <button type="button" class="btn btn-secondary btn-sm" onclick="zoomEarthCamera(0.45)" title="Zoom Out">−</button>
+                      <button type="button" class="btn btn-secondary btn-sm" onclick="resetEarthCamera()" title="Reset Camera">⟲</button>
+                    </div>
+                  </div>
+
+                  <!-- WebGL Fallback Graphic -->
+                  <div id="earthFallback" class="webgl-fallback">
+                    <div style="font-size:4rem; margin-bottom:0.5rem;">🌍</div>
+                    <strong style="color:var(--emerald-400);">EcoWorld Interactive Biosphere</strong>
+                    <p style="font-size:0.82rem; color:var(--text-secondary); max-width:320px;">
+                      Select any biome button on the left or log an eco-pledge below to track planetary impact.
+                    </p>
+                  </div>
+
+                  <div class="earth-hud-bottom">
+                    <div>
+                      <div style="display:flex; align-items:center; gap:0.45rem;">
+                        <strong id="biomeName" style="font-size:0.86rem; color:var(--emerald-400);">Amazon Rainforest Carbon Sink</strong>
+                        <span id="biomeStat" class="pill pill-purple" style="font-size:0.66rem;">150B Tons CO₂</span>
+                      </div>
+                      <p id="biomeInfo" style="font-size:0.75rem; color:var(--text-secondary); margin-top:0.15rem;">
+                        Stores 150 billion metric tons of carbon. Plant native trees to expand green canopy.
+                      </p>
+                    </div>
+                    <button type="button" class="btn btn-emerald btn-sm" onclick="pledgeSelectedBiome()">
+                      + Pledge Biome
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 CSS 3D Tilt KPI Metric Cards -->
+          <div class="kpi-grid">
+            <div class="kpi-card tilt-3d glow-emerald">
+              <div class="kpi-top">
+                <span class="kpi-label">Community Pledges</span>
+                <div class="floating-3d-badge">🌱</div>
+              </div>
+              <div id="kpiPledges" class="kpi-value" style="color: var(--emerald-400);">6</div>
+              <div class="kpi-progress-track">
+                <div id="kpiPledgesBar" class="kpi-progress-fill" style="width: 60%;"></div>
+              </div>
+            </div>
+
+            <div class="kpi-card tilt-3d glow-purple">
+              <div class="kpi-top">
+                <span class="kpi-label">Annual CO₂ Offset</span>
+                <div class="floating-3d-badge" style="animation-delay:0.4s;">🌿</div>
+              </div>
+              <div id="kpiCo2" class="kpi-value" style="color: var(--purple-400);">1,480 kg</div>
+              <div class="kpi-progress-track">
+                <div id="kpiCo2Bar" class="kpi-progress-fill" style="width: 74%;"></div>
+              </div>
+            </div>
+
+            <div class="kpi-card tilt-3d glow-emerald">
+              <div class="kpi-top">
+                <span class="kpi-label">Single-Use Plastic Saved</span>
+                <div class="floating-3d-badge" style="animation-delay:0.8s;">♻️</div>
+              </div>
+              <div id="kpiPlastic" class="kpi-value" style="color: var(--emerald-400);">920 items</div>
+              <div class="kpi-progress-track">
+                <div id="kpiPlasticBar" class="kpi-progress-fill" style="width: 82%;"></div>
+              </div>
+            </div>
+
+            <div class="kpi-card tilt-3d glow-purple">
+              <div class="kpi-top">
+                <span class="kpi-label">Fresh Water Conserved</span>
+                <div class="floating-3d-badge" style="animation-delay:1.2s;">💧</div>
+              </div>
+              <div id="kpiWater" class="kpi-value" style="color: var(--purple-400);">14,200 L</div>
+              <div class="kpi-progress-track">
+                <div id="kpiWaterBar" class="kpi-progress-fill" style="width: 68%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 1-Tap Quick Eco-Pledge Strip -->
+          <div class="glass-card glow-purple">
+            <div class="quick-strip">
+              <div>
+                <div style="font-weight:800; font-size:0.96rem;">⚡ 1-Tap Instant Eco-Pledge Bar</div>
+                <div style="font-size:0.78rem; color:var(--text-secondary);">
+                  Log a verified sustainable habit in one click — updates KPI cards, live pledge wall, and XP rank
+                </div>
+              </div>
+              <div class="quick-pills">
+                <button type="button" class="btn btn-emerald btn-sm" onclick="quickLogHabit('Plastic-Free Living', 'Eliminated single-use plastic bottles & bags with reusable steel & cloth gear', 180, 210, 1200)">
+                  🚫 Zero Single-Use Plastic
+                </button>
+                <button type="button" class="btn btn-purple btn-sm" onclick="quickLogHabit('Clean Energy', 'Unplugged idle vampire electronics & switched home lighting to LEDs', 300, 20, 800)">
+                  ⚡ Unplug Idle Power
+                </button>
+                <button type="button" class="btn btn-emerald btn-sm" onclick="quickLogHabit('Green Mobility', 'Replaced short car trips with bicycle & public metro transit', 390, 15, 600)">
+                  🚲 Green Commute
+                </button>
+                <button type="button" class="btn btn-purple btn-sm" onclick="quickLogHabit('Tree Planting', 'Planted and watered a native sapling to expand urban tree canopy', 260, 10, 2400)">
+                  🌳 Plant Native Tree
+                </button>
+                <button type="button" class="btn btn-emerald btn-sm" onclick="quickLogHabit('Water Conservation', 'Shortened shower duration & reused RO greywater for garden plants', 140, 15, 4800)">
+                  💧 Save Water
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 7-Day Eco Streak + Eco Fact vs. Myth Mini-Quiz -->
+          <div class="engagement-grid">
+            <div class="glass-card glow-emerald">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                  <span style="font-size:0.7rem; font-family:var(--font-mono); color:var(--emerald-400);">CONSISTENCY TRACKER</span>
+                  <h2 style="font-size:1.08rem; font-weight:800;">7-Day Eco-Habit Streak</h2>
+                </div>
+                <span id="streakBadge" class="pill pill-emerald">🔥 5 Days</span>
+              </div>
+              <div id="streakDaysGrid" class="streak-days"></div>
+              <button type="button" id="checkInBtn" class="btn btn-emerald btn-sm" style="width:100%;" onclick="completeCheckIn()">
+                ✓ Complete Today's Eco Check-In (+50 XP)
+              </button>
+            </div>
+
+            <div class="glass-card glow-purple">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+                <div>
+                  <span style="font-size:0.7rem; font-family:var(--font-mono); color:var(--purple-400);">CLIMATE LITERACY</span>
+                  <h2 style="font-size:1.08rem; font-weight:800;">Eco Fact vs. Myth Mini-Quiz</h2>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="nextQuiz()">Next Question →</button>
+              </div>
+              <p id="quizPrompt" style="font-size:0.86rem; font-weight:600; margin-bottom:0.65rem;"></p>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.55rem;">
+                <button type="button" class="btn btn-emerald btn-sm" onclick="answerQuiz(true)">✓ Fact (+15 XP)</button>
+                <button type="button" class="btn btn-purple btn-sm" onclick="answerQuiz(false)">✕ Myth (+15 XP)</button>
+              </div>
+              <p id="quizResult" style="font-size:0.78rem; margin-top:0.5rem; font-weight:600; color:var(--emerald-400);"></p>
+            </div>
+          </div>
+
+          <!-- Validated Eco Pledge Form + Live Community Pledge Wall -->
+          <div id="pledgeWorkspace" class="workspace-grid">
+            <div class="glass-card glow-emerald">
+              <span class="pill pill-emerald" style="margin-bottom:0.45rem;">✍️ Personal Commitment</span>
+              <h2 style="font-size:1.22rem; font-weight:800; margin-bottom:0.25rem;">EcoWorld Pledge Form</h2>
+              <p style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:1rem;">
+                Submit your name, category, eco-friendly action, and estimated annual impact. Stored persistently and rendered live on the community wall.
+              </p>
+
+              <form id="pledgeForm" class="form-grid" novalidate>
+                <div class="form-group">
+                  <label for="pledgeNameInput">Participant Name *</label>
+                  <input id="pledgeNameInput" type="text" class="input-field" placeholder="e.g., Ananya Krishnan" required />
+                </div>
+
+                <div style="display:grid; grid-template-columns:1.3fr 1fr; gap:0.65rem;">
+                  <div class="form-group">
+                    <label for="pledgeCategoryInput">Action Category</label>
+                    <select id="pledgeCategoryInput" class="select-field" onchange="syncDefaultEstimate()">
+                      <option value="Plastic-Free Living">🚫 Plastic-Free Living</option>
+                      <option value="Clean Energy">⚡ Clean Energy</option>
+                      <option value="Green Mobility">🚲 Green Mobility</option>
+                      <option value="Tree Planting">🌱 Tree Planting</option>
+                      <option value="Water Conservation">💧 Water Conservation</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="pledgeImpactInput">Est. CO₂ Offset (kg/yr)</label>
+                    <input id="pledgeImpactInput" type="number" min="10" max="5000" value="180" class="input-field" required />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="pledgeActionInput">Eco-Friendly Action *</label>
+                  <input id="pledgeActionInput" type="text" list="habitPresets" class="input-field" placeholder="Describe your sustainable habit..." required />
+                  <datalist id="habitPresets">
+                    <option value="Carry a reusable steel bottle and cloth shopping bag every day"></option>
+                    <option value="Unplug idle power strips and switch all lighting to LEDs"></option>
+                    <option value="Cycle or take metro transit for daily commute 4 days a week"></option>
+                    <option value="Plant and nurture 5 native saplings this season"></option>
+                    <option value="Segregate wet and dry waste and compost organic scraps"></option>
+                  </datalist>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width:100%;">
+                  🌍 Publish Pledge to Live Wall
+                </button>
+              </form>
+            </div>
+
+            <div class="glass-card glow-purple">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.65rem; margin-bottom:0.85rem;">
+                <div>
+                  <h2 style="font-size:1.22rem; font-weight:800;">Live Community Pledge Wall</h2>
+                  <p style="font-size:0.78rem; color:var(--text-secondary);">Real-time DOM feed with instant search &amp; category filtering</p>
+                </div>
+                <span id="wallCounterPill" class="pill pill-purple">6 Pledges</span>
+              </div>
+
+              <div style="display:flex; flex-wrap:wrap; gap:0.55rem; margin-bottom:0.9rem;">
+                <input id="wallSearchInput" type="search" class="input-field" style="flex:1; min-width:190px;" placeholder="Search by name or eco-action..." oninput="renderPledgeWall()" />
+                <select id="wallFilterSelect" class="select-field" style="width:auto;" onchange="renderPledgeWall()">
+                  <option value="ALL">All Categories</option>
+                  <option value="Plastic-Free Living">Plastic-Free Living</option>
+                  <option value="Clean Energy">Clean Energy</option>
+                  <option value="Green Mobility">Green Mobility</option>
+                  <option value="Tree Planting">Tree Planting</option>
+                  <option value="Water Conservation">Water Conservation</option>
+                </select>
+              </div>
+
+              <div id="pledgeWallContainer" class="pledge-feed"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             VIEW 2: 3D INFOGRAPHICS GALLERY & ENVIRONMENTAL VIDEO
+             =============================================================== -->
+        <section id="view-media" class="view-section">
+          <div class="glass-card glow-emerald">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.65rem; margin-bottom:1.1rem;">
+              <div>
+                <span class="pill pill-emerald" style="margin-bottom:0.35rem;">🖼️ Interactive 3D Isometric Gallery</span>
+                <h2 style="font-size:1.35rem; font-weight:800;">3D Environmental Infographics</h2>
+                <p style="font-size:0.84rem; color:var(--text-secondary);">
+                  Hover to tilt cards in 3D space, inspect full ecological insights, or download high-resolution SVG &amp; PNG posters.
+                </p>
+              </div>
+              <span class="pill pill-purple">4 Isometric Cards</span>
+            </div>
+
+            <div id="infographicsGrid" class="infographic-grid"></div>
+          </div>
+
+          <div class="glass-card glow-purple">
+            <span class="pill pill-purple" style="margin-bottom:0.45rem;">🎬 Featured Environmental Documentary</span>
+            <h2 style="font-size:1.32rem; font-weight:800; margin-bottom:0.3rem;">Our Climate, Our Future — Planetary Stewardship</h2>
+            <p style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:1rem;">
+              Watch how everyday choices in renewable power, reforestation, and zero-waste living protect ecosystems worldwide.
+            </p>
+            <div class="video-frame">
+              <iframe
+                src="https://www.youtube.com/embed/gGYtjLphS0I"
+                title="Environmental Awareness Documentary"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen>
+              </iframe>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             VIEW 3: 3D IMPACT SIMULATOR & MINIATURE ECOSYSTEM (THREE.JS)
+             =============================================================== -->
+        <section id="view-simulator" class="view-section">
+          <div class="glass-card glow-emerald">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.65rem; margin-bottom:1.15rem;">
+              <div>
+                <span class="pill pill-emerald" style="margin-bottom:0.35rem;">🏝️ Live Three.js Miniature Ecosystem</span>
+                <h2 style="font-size:1.38rem; font-weight:800;">3D Sustainability Impact Simulator</h2>
+                <p style="font-size:0.84rem; color:var(--text-secondary);">
+                  Move the sliders to spawn 3D trees, fill the rippling water pond &amp; glass droplets, accelerate wind turbines, and compute your 10-year impact.
+                </p>
+              </div>
+              <span id="sim10YrPill" class="pill pill-purple">10-Yr Projection: 12,400 kg CO₂</span>
+            </div>
+
+            <div class="sim-layout">
+              <!-- Left: Sliders & Formula Outputs -->
+              <div style="display:flex; flex-direction:column; gap:1rem;">
+                <div class="form-grid" style="background:var(--bg-elevated); padding:1.15rem; border-radius:var(--radius-lg); border:1px solid var(--border-subtle);">
+                  <div>
+                    <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:700;">
+                      <span>🌳 Native Trees Planted / Year (0–50)</span>
+                      <span id="simTreesVal" style="font-family:var(--font-mono); color:var(--emerald-400);">14 trees</span>
+                    </div>
+                    <input id="simTreesSlider" type="range" min="0" max="50" value="14" oninput="runSimulator()" />
+                  </div>
+
+                  <div>
+                    <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:700;">
+                      <span>🚫 Plastic-Free Days / Month (0–30)</span>
+                      <span id="simPlasticVal" style="font-family:var(--font-mono); color:var(--purple-400);">22 days</span>
+                    </div>
+                    <input id="simPlasticSlider" type="range" min="0" max="30" value="22" oninput="runSimulator()" />
+                  </div>
+
+                  <div>
+                    <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:700;">
+                      <span>🚲 Clean Commute / Week (0–200 km)</span>
+                      <span id="simCommuteVal" style="font-family:var(--font-mono); color:var(--emerald-400);">45 km</span>
+                    </div>
+                    <input id="simCommuteSlider" type="range" min="0" max="200" value="45" oninput="runSimulator()" />
+                  </div>
+
+                  <div>
+                    <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:700;">
+                      <span>⚡ Renewable Energy Adoption (0–100%)</span>
+                      <span id="simEnergyVal" style="font-family:var(--font-mono); color:var(--purple-400);">40%</span>
+                    </div>
+                    <input id="simEnergySlider" type="range" min="0" max="100" value="40" oninput="runSimulator()" />
+                  </div>
+
+                  <button type="button" class="btn btn-primary" onclick="commitSimulatedPledge()">
+                    + Commit This Simulated Plan as a Pledge
+                  </button>
+                </div>
+
+                <div class="kpi-grid" style="grid-template-columns:repeat(3, 1fr);">
+                  <div class="kpi-card">
+                    <div class="kpi-label">Annual CO₂ Saved</div>
+                    <div id="simOutCo2" class="kpi-value" style="font-size:1.25rem; color:var(--emerald-400);">1,240 kg</div>
+                  </div>
+                  <div class="kpi-card">
+                    <div class="kpi-label">Plastic Avoided</div>
+                    <div id="simOutPlastic" class="kpi-value" style="font-size:1.25rem; color:var(--purple-400);">528 items</div>
+                  </div>
+                  <div class="kpi-card">
+                    <div class="kpi-label">Water Conserved</div>
+                    <div id="simOutWater" class="kpi-value" style="font-size:1.25rem; color:var(--emerald-400);">18,400 L</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right: Three.js 3D Miniature Ecosystem + Comparison Chart -->
+              <div style="display:flex; flex-direction:column; gap:1rem;">
+                <div id="ecosystem3dCanvas" class="ecosystem-viewport">
+                  <div class="earth-hud-top">
+                    <span class="pill pill-emerald">3D Living Island · Drag to Rotate</span>
+                    <span id="eco3dStatus" class="pill pill-purple">14 Trees · 40% Clean Grid</span>
+                  </div>
+                  <div id="ecoFallback" class="webgl-fallback">
+                    <div style="font-size:3.5rem;">🏝️🌳💧⚡</div>
+                    <strong style="color:var(--emerald-400);">3D Ecosystem Diorama</strong>
+                    <p style="font-size:0.8rem; color:var(--text-secondary);">Adjust sliders on the left to update live metrics and comparison chart below.</p>
+                  </div>
+                </div>
+
+                <div style="background:var(--bg-elevated); border:1px solid var(--border-purple); border-radius:var(--radius-lg); padding:0.95rem;">
+                  <div style="font-size:0.78rem; font-weight:700; margin-bottom:0.45rem; color:var(--purple-400);">
+                    Annual Carbon Savings Breakdown by Habit Pillar
+                  </div>
+                  <canvas id="simChartCanvas" width="560" height="190" style="width:100%; height:190px; display:block;"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             VIEW 4: FULL PLEDGE LEDGER (CRUD + CSV/JSON + CERTIFICATE)
+             =============================================================== -->
+        <section id="view-ledger" class="view-section">
+          <div class="glass-card glow-purple">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+              <div>
+                <h2 style="font-size:1.32rem; font-weight:800;">Community Pledge Ledger</h2>
+                <p style="font-size:0.82rem; color:var(--text-secondary);">
+                  Search, sort, edit, delete, export CSV/JSON, and generate PNG certificates
+                </p>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+                <button type="button" class="btn btn-emerald btn-sm" onclick="exportCSV()">⬇ Export CSV</button>
+                <button type="button" class="btn btn-purple btn-sm" onclick="exportJSON()">⬇ Export JSON</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="openCertModal()">🏅 PNG Certificate</button>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:0.6rem; margin-bottom:0.9rem;">
+              <input id="ledgerSearchInput" type="search" class="input-field" style="flex:1; min-width:200px;" placeholder="Filter ledger table..." oninput="renderLedger()" />
+              <select id="ledgerCatFilter" class="select-field" style="width:auto;" onchange="renderLedger()">
+                <option value="ALL">All Categories</option>
+                <option value="Plastic-Free Living">Plastic-Free Living</option>
+                <option value="Clean Energy">Clean Energy</option>
+                <option value="Green Mobility">Green Mobility</option>
+                <option value="Tree Planting">Tree Planting</option>
+                <option value="Water Conservation">Water Conservation</option>
+              </select>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th onclick="sortLedger('name')">Participant ↕</th>
+                    <th onclick="sortLedger('category')">Category ↕</th>
+                    <th>Eco-Friendly Action</th>
+                    <th onclick="sortLedger('co2Kg')">CO₂ Offset ↕</th>
+                    <th onclick="sortLedger('date')">Date ↕</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="ledgerTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             VIEW 5: WORKSPACE SETTINGS
+             =============================================================== -->
+        <section id="view-settings" class="view-section">
+          <div class="glass-card glow-emerald" style="max-width:720px;">
+            <h2 style="font-size:1.32rem; font-weight:800; margin-bottom:0.25rem;">Workspace &amp; 3D Engine Settings</h2>
+            <p style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:1.25rem;">
+              Configure default user identity, theme appearance, Metric/Imperial measurement units, and 3D rendering quality.
+            </p>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="defaultUserInput">Default Participant Name (for 1-Tap Pledges &amp; Certificates)</label>
+                <input id="defaultUserInput" type="text" class="input-field" value="EcoWorld Explorer" onchange="saveUserSettings()" />
+              </div>
+
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; padding:0.95rem; border-radius:var(--radius-md); background:var(--bg-elevated); border:1px solid var(--border-subtle);">
+                <div>
+                  <div style="font-weight:700; font-size:0.88rem;">Color Theme Appearance</div>
+                  <div style="font-size:0.76rem; color:var(--text-secondary);">Switch between Cosmic-Forest Dark and Botanical Light</div>
+                </div>
+                <button type="button" class="btn btn-purple btn-sm" onclick="toggleThemeMode()">Toggle Dark / Light</button>
+              </div>
+
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; padding:0.95rem; border-radius:var(--radius-md); background:var(--bg-elevated); border:1px solid var(--border-subtle);">
+                <div>
+                  <div style="font-weight:700; font-size:0.88rem;">Measurement Units</div>
+                  <div style="font-size:0.76rem; color:var(--text-secondary);">Convert all KPIs, simulator outputs, and sliders between Metric (kg / L / km) &amp; Imperial (lbs / gal / mi)</div>
+                </div>
+                <select id="unitSelect" class="select-field" style="width:auto;" onchange="setUnitsMode(this.value)">
+                  <option value="metric">Metric (kg, L, km)</option>
+                  <option value="imperial">Imperial (lbs, gal, mi)</option>
+                </select>
+              </div>
+
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; padding:0.95rem; border-radius:var(--radius-md); background:var(--bg-elevated); border:1px solid var(--border-subtle);">
+                <div>
+                  <div style="font-weight:700; font-size:0.88rem;">3D Rendering Quality &amp; Motion</div>
+                  <div style="font-size:0.76rem; color:var(--text-secondary);">Optimize GPU usage or pause 3D motion for accessibility</div>
+                </div>
+                <select id="qualitySelect" class="select-field" style="width:auto;" onchange="setRenderQuality(this.value)">
+                  <option value="high">High (Full 3D + Particles)</option>
+                  <option value="eco">Eco-Saver (1x Pixel Ratio)</option>
+                  <option value="off">Reduced Motion (Paused)</option>
+                </select>
+              </div>
+
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; padding:0.95rem; border-radius:var(--radius-md); background:var(--bg-elevated); border:1px solid var(--border-subtle);">
+                <div>
+                  <div style="font-weight:700; font-size:0.88rem;">Reset &amp; Restore Demo Data</div>
+                  <div style="font-size:0.76rem; color:var(--text-secondary);">Clear localStorage overrides and restore initial sample pledges</div>
+                </div>
+                <button type="button" class="btn btn-danger btn-sm" onclick="resetDemoData()">Restore Defaults</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODALS: EDIT PLEDGE, INFOGRAPHIC INSPECT, CERTIFICATE & COMMAND PALETTE
+       ===================================================================== -->
+  <div id="editModal" class="modal-backdrop" onclick="closeModal('editModal')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+        <h3 style="font-size:1.15rem; font-weight:800;">Edit Community Pledge</h3>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('editModal')">✕</button>
+      </div>
+      <form id="editForm" class="form-grid">
+        <input type="hidden" id="editIdInput" />
+        <div class="form-group">
+          <label for="editNameInput">Participant Name</label>
+          <input id="editNameInput" type="text" class="input-field" required />
+        </div>
+        <div style="display:grid; grid-template-columns:1.3fr 1fr; gap:0.65rem;">
+          <div class="form-group">
+            <label for="editCategoryInput">Category</label>
+            <select id="editCategoryInput" class="select-field">
+              <option value="Plastic-Free Living">Plastic-Free Living</option>
+              <option value="Clean Energy">Clean Energy</option>
+              <option value="Green Mobility">Green Mobility</option>
+              <option value="Tree Planting">Tree Planting</option>
+              <option value="Water Conservation">Water Conservation</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="editCo2Input">Est. CO₂ Offset (kg/yr)</label>
+            <input id="editCo2Input" type="number" min="10" max="5000" class="input-field" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="editActionInput">Eco-Friendly Action</label>
+          <textarea id="editActionInput" rows="3" class="textarea-field" required></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('editModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="infoInspectModal" class="modal-backdrop" onclick="closeModal('infoInspectModal')">
+    <div class="modal-box" style="max-width:640px;" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.85rem;">
+        <h3 id="inspectTitle" style="font-size:1.15rem; font-weight:800;">Infographic Insight</h3>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('infoInspectModal')">✕</button>
+      </div>
+      <div id="inspectVisualWrap" style="border-radius:14px; overflow:hidden; border:1px solid var(--border-emerald); margin-bottom:0.85rem;"></div>
+      <p id="inspectBody" style="font-size:0.86rem; color:var(--text-secondary); margin-bottom:1rem;"></p>
+      <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('infoInspectModal')">Close</button>
+        <button type="button" id="inspectDownloadPngBtn" class="btn btn-primary">⬇ Download PNG Poster</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="certModal" class="modal-backdrop" onclick="closeModal('certModal')">
+    <div class="modal-box" style="max-width:680px;" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.85rem;">
+        <h3 style="font-size:1.15rem; font-weight:800;">🏅 EcoWorld Action Certificate</h3>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('certModal')">✕</button>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.65rem; margin-bottom:0.85rem;">
+        <input id="certNameInput" type="text" class="input-field" placeholder="Recipient Name" oninput="drawCertificate()" />
+        <input id="certPledgeInput" type="text" class="input-field" placeholder="Eco-Friendly Action" oninput="drawCertificate()" />
+      </div>
+      <canvas id="certCanvas" width="840" height="480" style="width:100%; height:auto; border-radius:12px; border:1px solid var(--border-purple); display:block;"></canvas>
+      <div style="display:flex; justify-content:flex-end; gap:0.5rem; margin-top:0.85rem;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('certModal')">Close</button>
+        <button type="button" class="btn btn-primary" onclick="downloadCertificate()">⬇ Download High-Res PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="cmdModal" class="modal-backdrop" onclick="closeModal('cmdModal')">
+    <div class="modal-box" style="max-width:460px;" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+        <strong style="font-size:0.95rem;">⚡ Quick Command Palette</strong>
+        <span class="kbd">ESC</span>
+      </div>
+      <div class="form-grid" style="gap:0.45rem;">
+        <button type="button" class="btn btn-secondary" style="justify-content:flex-start;" onclick="closeModal('cmdModal'); switchView('dashboard');">🌍 3D Earth Hero Dashboard</button>
+        <button type="button" class="btn btn-secondary" style="justify-content:flex-start;" onclick="closeModal('cmdModal'); jumpToPledgeForm();">✍️ Submit New Eco-Pledge</button>
+        <button type="button" class="btn btn-secondary" style="justify-content:flex-start;" onclick="closeModal('cmdModal'); switchView('simulator');">🏝️ 3D Impact Simulator &amp; Ecosystem</button>
+        <button type="button" class="btn btn-secondary" style="justify-content:flex-start;" onclick="closeModal('cmdModal'); switchView('media');">🖼️ 3D Infographics &amp; Documentary</button>
+        <button type="button" class="btn btn-secondary" style="justify-content:flex-start;" onclick="closeModal('cmdModal'); openCertModal();">🏅 Generate PNG Certificate</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <!-- Three.js r128 Primary CDN + jsDelivr Fallback -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    if (typeof window.THREE === 'undefined') {
+      document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');
+    }
+  </script>
+
+  <script>
+    'use strict';
+
+    /* =====================================================================
+       1. APPLICATION STATE, SEED DATA & UNIT CONVERSION
+       ===================================================================== */
+    const STORAGE_KEY = 'ecoworld_v3_pledges';
+    const PREFS_KEY = 'ecoworld_v3_prefs';
+
+    const DEFAULT_PLEDGES = [
+      {
+        id: 'p-101',
+        name: 'Aarav Sharma',
+        category: 'Plastic-Free Living',
+        action: 'Carry a reusable stainless-steel water bottle and cloth shopping bag every day.',
+        co2Kg: 180,
+        plasticItems: 240,
+        waterL: 1600,
+        cheers: 16,
+        date: '2026-12-04'
+      },
+      {
+        id: 'p-102',
+        name: 'Meera Nair',
+        category: 'Clean Energy',
+        action: 'Unplug idle chargers every night and switch all home lighting to LEDs.',
+        co2Kg: 300,
+        plasticItems: 30,
+        waterL: 1100,
+        cheers: 21,
+        date: '2026-12-04'
+      },
+      {
+        id: 'p-103',
+        name: 'Karthik Raj',
+        category: 'Green Mobility',
+        action: 'Cycle or take metro transit instead of solo car/bike rides 4 days a week.',
+        co2Kg: 390,
+        plasticItems: 25,
+        waterL: 900,
+        cheers: 25,
+        date: '2026-12-03'
+      },
+      {
+        id: 'p-104',
+        name: 'Divya Menon',
+        category: 'Tree Planting',
+        action: 'Plant and nurture 6 native neem and pongamia saplings in our community park.',
+        co2Kg: 260,
+        plasticItems: 15,
+        waterL: 3400,
+        cheers: 32,
+        date: '2026-12-02'
+      },
+      {
+        id: 'p-105',
+        name: 'Rohan Verma',
+        category: 'Water Conservation',
+        action: 'Harvest RO reject water for household cleaning and balcony garden irrigation.',
+        co2Kg: 140,
+        plasticItems: 40,
+        waterL: 5200,
+        cheers: 14,
+        date: '2026-12-01'
+      },
+      {
+        id: 'p-106',
+        name: 'Sneha Iyer',
+        category: 'Plastic-Free Living',
+        action: 'Switch completely to refillable glass jars and zero-waste bamboo personal care.',
+        co2Kg: 210,
+        plasticItems: 570,
+        waterL: 2000,
+        cheers: 19,
+        date: '2026-11-30'
+      }
+    ];
+
+    let pledges = [];
+    let prefs = {
+      userName: 'EcoWorld Explorer',
+      theme: 'dark',
+      units: 'metric', // 'metric' | 'imperial'
+      quality: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'high',
+      xp: 340,
+      streak: 5,
+      checkedIn: false
+    };
+
+    let activeView = 'dashboard';
+    let sortField = 'date';
+    let sortAsc = false;
+
+    const CATEGORY_DEFAULTS = {
+      'Plastic-Free Living': { co2: 180, plastic: 220, water: 1400 },
+      'Clean Energy': { co2: 300, plastic: 25, water: 950 },
+      'Green Mobility': { co2: 390, plastic: 20, water: 800 },
+      'Tree Planting': { co2: 260, plastic: 15, water: 2800 },
+      'Water Conservation': { co2: 140, plastic: 20, water: 4800 }
+    };
+
+    const BIOMES = [
+      {
+        name: 'Amazon Rainforest Carbon Sink',
+        stat: '150B Tons CO₂',
+        info: 'Stores 150 billion metric tons of carbon. Plant native trees to expand green canopy.',
+        category: 'Tree Planting',
+        action: 'Protect rainforest biodiversity by planting and nurturing native saplings',
+        lat: -3.5,
+        lon: -62.0
+      },
+      {
+        name: 'Great Barrier Coral Reef',
+        stat: '2,300 km Ecosystem',
+        info: 'Cutting single-use plastics prevents ocean microplastic pollution and reef bleaching.',
+        category: 'Plastic-Free Living',
+        action: 'Protect marine coral reefs by refusing single-use plastic bottles and bags',
+        lat: -18.2,
+        lon: 147.7
+      },
+      {
+        name: 'Arctic Cryosphere Shield',
+        stat: 'Reflects 80% Sunlight',
+        info: 'Low-carbon commuting slows polar warming and stabilizes global sea levels.',
+        category: 'Green Mobility',
+        action: 'Protect polar ice caps by cycling and using public transit for weekly commutes',
+        lat: 74.0,
+        lon: -40.0
+      },
+      {
+        name: 'Sahara Clean Solar Belt',
+        stat: '2,200 kWh/m² Yr',
+        info: 'Reducing idle electricity demand accelerates the global transition to solar energy.',
+        category: 'Clean Energy',
+        action: 'Support clean energy transition by unplugging vampire power devices daily',
+        lat: 23.4,
+        lon: 13.0
+      }
+    ];
+    let activeBiomeIdx = 0;
+
+    const QUIZ_BANK = [
+      {
+        q: 'Recycling one aluminum can saves enough energy to power a television for 3 hours.',
+        ans: true,
+        note: 'Fact! Recycling aluminum uses 95% less energy than smelting virgin bauxite ore.'
+      },
+      {
+        q: 'Phone chargers plugged into the wall draw zero electricity when no phone is connected.',
+        ans: false,
+        note: 'Myth! Standby "vampire" loads account for up to 10% of residential electricity waste.'
+      },
+      {
+        q: 'One mature tree absorbs approximately 22 kg (48.5 lbs) of carbon dioxide every year.',
+        ans: true,
+        note: 'Fact! Urban trees also cool surrounding air temperatures by 2°C to 4°C.'
+      },
+      {
+        q: 'Composting kitchen scraps in sealed plastic landfill bags prevents methane emissions.',
+        ans: false,
+        note: 'Myth! Trapped organic waste decomposes anaerobically and emits potent methane gas.'
+      }
+    ];
+    let quizIdx = 0;
+
+    /* Unit Formatters */
+    function formatMass(kg) {
+      if (prefs.units === 'imperial') {
+        return Math.round(kg * 2.20462).toLocaleString() + ' lbs';
+      }
+      return Math.round(kg).toLocaleString() + ' kg';
+    }
+
+    function formatVolume(liters) {
+      if (prefs.units === 'imperial') {
+        return Math.round(liters * 0.264172).toLocaleString() + ' gal';
+      }
+      return Math.round(liters).toLocaleString() + ' L';
+    }
+
+    function formatDistance(km) {
+      if (prefs.units === 'imperial') {
+        return Math.round(km * 0.621371) + ' mi';
+      }
+      return Math.round(km) + ' km';
+    }
+
+    /* =====================================================================
+       2. INITIALIZATION & STORAGE PERSISTENCE
+       ===================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        loadFromStorage();
+        applyTheme();
+        syncSettingsUI();
+        initTiltCards();
+        renderStreak();
+        renderQuiz();
+        renderInfographics();
+        syncDashboardAndWall();
+        runSimulator();
+
+        initHeroEarth3D();
+        initEcosystem3D();
+      } catch (err) {
+        console.error('EcoWorld boot error:', err);
+      }
+    });
+
+    function loadFromStorage() {
+      try {
+        const rawPledges = localStorage.getItem(STORAGE_KEY);
+        pledges = rawPledges ? JSON.parse(rawPledges) : [...DEFAULT_PLEDGES];
+        if (!Array.isArray(pledges) || pledges.length === 0) pledges = [...DEFAULT_PLEDGES];
+
+        const rawPrefs = localStorage.getItem(PREFS_KEY);
+        if (rawPrefs) prefs = { ...prefs, ...JSON.parse(rawPrefs) };
+      } catch (e) {
+        pledges = [...DEFAULT_PLEDGES];
+      }
+    }
+
+    function saveToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(pledges));
+        localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+      } catch (e) {
+        // Safe fallback in private mode
+      }
+    }
+
+    function resetDemoData() {
+      pledges = [...DEFAULT_PLEDGES];
+      prefs = {
+        userName: 'EcoWorld Explorer',
+        theme: 'dark',
+        units: 'metric',
+        quality: 'high',
+        xp: 340,
+        streak: 5,
+        checkedIn: false
+      };
+      saveToStorage();
+      applyTheme();
+      syncSettingsUI();
+      renderStreak();
+      syncDashboardAndWall();
+      runSimulator();
+      showToast('Demo data and settings restored to defaults.');
+    }
+
+    /* =====================================================================
+       3. NAVIGATION, SETTINGS, CSS 3D TILT & MODALS
+       ===================================================================== */
+    function switchView(viewId) {
+      activeView = viewId;
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+      const target = document.getElementById('view-' + viewId);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === viewId);
+      });
+
+      document.getElementById('sidebar').classList.remove('open');
+
+      if (viewId === 'simulator') {
+        resizeEcosystem3D();
+        runSimulator();
+      } else if (viewId === 'dashboard') {
+        resizeHeroEarth3D();
+      } else if (viewId === 'ledger') {
+        renderLedger();
+      }
+    }
+
+    function toggleMobileSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+    }
+
+    function jumpToPledgeForm() {
+      switchView('dashboard');
+      const input = document.getElementById('pledgeNameInput');
+      if (input) {
+        input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => input.focus(), 250);
+      }
+    }
+
+    function toggleThemeMode() {
+      prefs.theme = prefs.theme === 'light' ? 'dark' : 'light';
+      saveToStorage();
+      applyTheme();
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle('light-mode', prefs.theme === 'light');
+      const btn = document.getElementById('themeToggleBtn');
+      if (btn) btn.textContent = prefs.theme === 'light' ? '🌙 Dark' : '☀️ Light';
+    }
+
+    function toggleUnitsMode() {
+      setUnitsMode(prefs.units === 'metric' ? 'imperial' : 'metric');
+    }
+
+    function setUnitsMode(mode) {
+      prefs.units = mode;
+      saveToStorage();
+      syncSettingsUI();
+      syncDashboardAndWall();
+      runSimulator();
+      showToast(`Measurement units switched to ${mode.toUpperCase()}.`);
+    }
+
+    function setRenderQuality(quality) {
+      prefs.quality = quality;
+      saveToStorage();
+      resizeHeroEarth3D();
+      resizeEcosystem3D();
+      showToast(`3D Rendering mode set to ${quality.toUpperCase()}.`);
+    }
+
+    function saveUserSettings() {
+      const val = document.getElementById('defaultUserInput').value.trim();
+      prefs.userName = val || 'EcoWorld Explorer';
+      saveToStorage();
+      showToast('Default participant name saved.');
+    }
+
+    function syncSettingsUI() {
+      const nameInput = document.getElementById('defaultUserInput');
+      const unitSelect = document.getElementById('unitSelect');
+      const qualitySelect = document.getElementById('qualitySelect');
+      const unitBtn = document.getElementById('unitToggleBtn');
+
+      if (nameInput) nameInput.value = prefs.userName;
+      if (unitSelect) unitSelect.value = prefs.units;
+      if (qualitySelect) qualitySelect.value = prefs.quality;
+      if (unitBtn) unitBtn.textContent = prefs.units === 'metric' ? '📏 Metric' : '📐 Imperial';
+    }
+
+    function initTiltCards() {
+      document.querySelectorAll('.tilt-3d').forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+          if (prefs.quality === 'off') return;
+          const rect = card.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width;
+          const y = (e.clientY - rect.top) / rect.height;
+          const rotY = (x - 0.5) * 11;
+          const rotX = (0.5 - y) * 11;
+          card.style.setProperty('--glare-x', `${Math.round(x * 100)}%`);
+          card.style.setProperty('--glare-y', `${Math.round(y * 100)}%`);
+          card.style.transform = `perspective(900px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translateY(-3px)`;
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+        });
+      });
+    }
+
+    function openCmdModal() { document.getElementById('cmdModal').classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openCmdModal();
+      } else if (e.key === 'Escape') {
+        closeModal('editModal');
+        closeModal('infoInspectModal');
+        closeModal('certModal');
+        closeModal('cmdModal');
+      }
+    });
+
+    function showToast(msg, isError = false) {
+      const stack = document.getElementById('toastStack');
+      const el = document.createElement('div');
+      el.className = 'toast' + (isError ? ' error' : '');
+      el.textContent = msg;
+      stack.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 220);
+      }, 3000);
+    }
+
+    /* =====================================================================
+       4. PLEDGE SUBMISSION, WALL FILTERING, LEDGER CRUD & CERTIFICATES
+       ===================================================================== */
+    function syncDefaultEstimate() {
+      const cat = document.getElementById('pledgeCategoryInput').value;
+      const def = CATEGORY_DEFAULTS[cat];
+      if (def) document.getElementById('pledgeImpactInput').value = def.co2;
+    }
+
+    document.getElementById('pledgeForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nameEl = document.getElementById('pledgeNameInput');
+      const catEl = document.getElementById('pledgeCategoryInput');
+      const actEl = document.getElementById('pledgeActionInput');
+      const impEl = document.getElementById('pledgeImpactInput');
+
+      const name = nameEl.value.trim();
+      const category = catEl.value;
+      const action = actEl.value.trim();
+      const co2Kg = Math.max(10, Number(impEl.value) || 180);
+
+      if (!name || !action) {
+        showToast('Please enter both your name and an eco-friendly action.', true);
+        return;
+      }
+
+      const defs = CATEGORY_DEFAULTS[category] || { plastic: 60, water: 1200 };
+      addPledgeRecord(name, category, action, co2Kg, defs.plastic, defs.water);
+      nameEl.value = '';
+      actEl.value = '';
+    });
+
+    function quickLogHabit(category, action, co2Kg, plasticItems, waterL) {
+      addPledgeRecord(prefs.userName || 'EcoWorld Explorer', category, action, co2Kg, plasticItems, waterL);
+    }
+
+    function addPledgeRecord(name, category, action, co2Kg, plasticItems, waterL) {
+      const record = {
+        id: 'p-' + Date.now(),
+        name,
+        category,
+        action,
+        co2Kg: Number(co2Kg) || 180,
+        plasticItems: Number(plasticItems) || 50,
+        waterL: Number(waterL) || 1200,
+        cheers: 1,
+        date: new Date().toISOString().slice(0, 10)
+      };
+
+      pledges.unshift(record);
+      prefs.xp += 45;
+      saveToStorage();
+      syncDashboardAndWall();
+      showToast(`Thank you, ${name}! Added pledge (+${formatMass(record.co2Kg)} CO₂ offset).`);
+    }
+
+    function syncDashboardAndWall() {
+      const totalPledges = pledges.length;
+      const totalCo2 = pledges.reduce((sum, p) => sum + (Number(p.co2Kg) || 0), 0);
+      const totalPlastic = pledges.reduce((sum, p) => sum + (Number(p.plasticItems) || 0), 0);
+      const totalWater = pledges.reduce((sum, p) => sum + (Number(p.waterL) || 1000), 0);
+
+      document.getElementById('kpiPledges').textContent = totalPledges;
+      document.getElementById('kpiCo2').textContent = formatMass(totalCo2);
+      document.getElementById('kpiPlastic').textContent = totalPlastic.toLocaleString() + ' items';
+      document.getElementById('kpiWater').textContent = formatVolume(totalWater);
+      document.getElementById('navPledgeBadge').textContent = totalPledges;
+
+      document.getElementById('kpiPledgesBar').style.width = Math.min(100, totalPledges * 8) + '%';
+      document.getElementById('kpiCo2Bar').style.width = Math.min(100, Math.round(totalCo2 / 30)) + '%';
+      document.getElementById('kpiPlasticBar').style.width = Math.min(100, Math.round(totalPlastic / 15)) + '%';
+      document.getElementById('kpiWaterBar').style.width = Math.min(100, Math.round(totalWater / 250)) + '%';
+
+      document.getElementById('xpLabel').textContent = `${prefs.xp} XP`;
+      const xpPct = Math.min(100, Math.round((prefs.xp % 500) / 5));
+      document.getElementById('xpBarFill').style.width = Math.max(16, xpPct) + '%';
+
+      let rank = 'Seedling';
+      if (prefs.xp >= 750) rank = 'Biosphere Architect';
+      else if (prefs.xp >= 320) rank = 'Forest Guardian';
+      else if (prefs.xp >= 150) rank = 'Green Pioneer';
+      document.getElementById('rankLabel').textContent = rank;
+
+      renderPledgeWall();
+      renderLedger();
+    }
+
+    function renderPledgeWall() {
+      const container = document.getElementById('pledgeWallContainer');
+      const query = document.getElementById('wallSearchInput').value.trim().toLowerCase();
+      const catFilter = document.getElementById('wallFilterSelect').value;
+
+      const filtered = pledges.filter(p => {
+        const matchCat = catFilter === 'ALL' || p.category === catFilter;
+        const matchText = !query ||
+          p.name.toLowerCase().includes(query) ||
+          p.action.toLowerCase().includes(query) ||
+          p.category.toLowerCase().includes(query);
+        return matchCat && matchText;
+      });
+
+      document.getElementById('wallCounterPill').textContent = `${filtered.length} Pledge${filtered.length === 1 ? '' : 's'}`;
+      container.innerHTML = '';
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div style="padding:1.5rem; text-align:center; color:var(--text-muted); font-size:0.86rem;">No matching pledges found. Try clearing your filter or submitting a new pledge!</div>`;
+        return;
+      }
+
+      filtered.forEach(p => {
+        const item = document.createElement('article');
+        item.className = 'pledge-item';
+        const initials = p.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'EW';
+
+        item.innerHTML = `
+          <div class="pledge-item-top">
+            <div style="display:flex; align-items:center; gap:0.55rem;">
+              <div class="avatar-circle">${escapeHtml(initials)}</div>
+              <div>
+                <div style="font-weight:800; font-size:0.9rem;">${escapeHtml(p.name)}</div>
+                <div style="font-size:0.72rem; color:var(--text-muted); font-family:var(--font-mono);">${escapeHtml(p.date)} · +${formatMass(p.co2Kg)} CO₂</div>
+              </div>
+            </div>
+            <span class="pill pill-emerald" style="font-size:0.68rem;">${escapeHtml(p.category)}</span>
+          </div>
+          <p style="font-size:0.86rem; color:var(--text-primary);">${escapeHtml(p.action)}</p>
+          <div style="display:flex; justify-content:flex-end; gap:0.45rem; margin-top:0.2rem;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="openCertModal('${p.id}')">🏅 Cert</button>
+            <button type="button" class="btn btn-purple btn-sm" onclick="cheerPledge('${p.id}')">👏 Cheer (${p.cheers})</button>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    function cheerPledge(id) {
+      const target = pledges.find(p => p.id === id);
+      if (target) {
+        target.cheers += 1;
+        prefs.xp += 5;
+        saveToStorage();
+        syncDashboardAndWall();
+      }
+    }
+
+    /* Ledger CRUD */
+    function sortLedger(field) {
+      if (sortField === field) sortAsc = !sortAsc;
+      else { sortField = field; sortAsc = true; }
+      renderLedger();
+    }
+
+    function renderLedger() {
+      const tbody = document.getElementById('ledgerTableBody');
+      if (!tbody) return;
+      const q = (document.getElementById('ledgerSearchInput')?.value || '').trim().toLowerCase();
+      const cat = document.getElementById('ledgerCatFilter')?.value || 'ALL';
+
+      const filtered = pledges.filter(p => {
+        const mCat = cat === 'ALL' || p.category === cat;
+        const mQ = !q || p.name.toLowerCase().includes(q) || p.action.toLowerCase().includes(q);
+        return mCat && mQ;
+      });
+
+      const sorted = filtered.sort((a, b) => {
+        const valA = a[sortField];
+        const valB = b[sortField];
+        if (typeof valA === 'number') return sortAsc ? valA - valB : valB - valA;
+        return sortAsc ? String(valA).localeCompare(String(valB)) : String(valB).localeCompare(String(valA));
+      });
+
+      tbody.innerHTML = sorted.map(p => `
+        <tr>
+          <td><strong>${escapeHtml(p.name)}</strong></td>
+          <td><span class="pill pill-emerald" style="font-size:0.68rem;">${escapeHtml(p.category)}</span></td>
+          <td style="max-width:340px;">${escapeHtml(p.action)}</td>
+          <td style="font-family:var(--font-mono); color:var(--purple-400); font-weight:700;">${formatMass(p.co2Kg)}</td>
+          <td style="font-family:var(--font-mono); font-size:0.78rem;">${escapeHtml(p.date)}</td>
+          <td>
+            <div style="display:flex; gap:0.35rem;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="openEditModal('${p.id}')">Edit</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deletePledge('${p.id}')">Delete</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openEditModal(id) {
+      const p = pledges.find(item => item.id === id);
+      if (!p) return;
+      document.getElementById('editIdInput').value = p.id;
+      document.getElementById('editNameInput').value = p.name;
+      document.getElementById('editCategoryInput').value = p.category;
+      document.getElementById('editCo2Input').value = p.co2Kg;
+      document.getElementById('editActionInput').value = p.action;
+      document.getElementById('editModal').classList.add('open');
+    }
+
+    document.getElementById('editForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('editIdInput').value;
+      const p = pledges.find(item => item.id === id);
+      if (p) {
+        p.name = document.getElementById('editNameInput').value.trim() || p.name;
+        p.category = document.getElementById('editCategoryInput').value;
+        p.co2Kg = Math.max(10, Number(document.getElementById('editCo2Input').value) || p.co2Kg);
+        p.action = document.getElementById('editActionInput').value.trim() || p.action;
+        saveToStorage();
+        syncDashboardAndWall();
+        closeModal('editModal');
+        showToast('Pledge record updated.');
+      }
+    });
+
+    function deletePledge(id) {
+      pledges = pledges.filter(p => p.id !== id);
+      saveToStorage();
+      syncDashboardAndWall();
+      showToast('Pledge deleted from ledger.');
+    }
+
+    function exportCSV() {
+      const headers = ['ID', 'Name', 'Category', 'Action', 'CO2_Saved_kg', 'Plastic_Saved', 'Water_Saved_L', 'Cheers', 'Date'];
+      const rows = pledges.map(p => [
+        p.id,
+        `"${p.name.replace(/"/g, '""')}"`,
+        `"${p.category}"`,
+        `"${p.action.replace(/"/g, '""')}"`,
+        p.co2Kg,
+        p.plasticItems || 0,
+        p.waterL || 0,
+        p.cheers,
+        p.date
+      ].join(','));
+      triggerDownload([headers.join(','), ...rows].join('\n'), 'ecoworld-pledges.csv', 'text/csv');
+      showToast('Exported community pledges as CSV.');
+    }
+
+    function exportJSON() {
+      triggerDownload(JSON.stringify(pledges, null, 2), 'ecoworld-pledges.json', 'application/json');
+      showToast('Exported community pledges as JSON.');
+    }
+
+    function triggerDownload(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    /* PNG Certificate Generator */
+    function openCertModal(pledgeId) {
+      const target = pledgeId ? pledges.find(p => p.id === pledgeId) : pledges[0];
+      document.getElementById('certNameInput').value = target ? target.name : prefs.userName;
+      document.getElementById('certPledgeInput').value = target ? target.action : 'Committed to daily sustainable habits';
+      document.getElementById('certModal').classList.add('open');
+      drawCertificate();
+    }
+
+    function drawCertificate() {
+      const canvas = document.getElementById('certCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const name = document.getElementById('certNameInput').value.trim() || 'EcoWorld Champion';
+      const pledgeText = document.getElementById('certPledgeInput').value.trim() || 'Committed to sustainable habits';
+
+      const bg = ctx.createLinearGradient(0, 0, 840, 480);
+      bg.addColorStop(0, '#070d0b');
+      bg.addColorStop(0.5, '#0f1f1a');
+      bg.addColorStop(1, '#1e1035');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 840, 480);
+
+      const borderGrad = ctx.createLinearGradient(0, 0, 840, 480);
+      borderGrad.addColorStop(0, '#10b981');
+      borderGrad.addColorStop(1, '#8b5cf6');
+      ctx.strokeStyle = borderGrad;
+      ctx.lineWidth = 6;
+      ctx.strokeRect(20, 20, 800, 440);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#34d399';
+      ctx.font = 'bold 15px monospace';
+      ctx.fillText('ECOWORLD · 3D ENVIRONMENTAL SUSTAINABILITY INITIATIVE', 420, 82);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 34px sans-serif';
+      ctx.fillText('Certificate of Planetary Action', 420, 134);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '16px sans-serif';
+      ctx.fillText('This certifies that', 420, 182);
+
+      ctx.fillStyle = '#c084fc';
+      ctx.font = '800 38px sans-serif';
+      ctx.fillText(name, 420, 234);
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '16px sans-serif';
+      const clipped = pledgeText.length > 74 ? pledgeText.slice(0, 71) + '...' : pledgeText;
+      ctx.fillText(`“${clipped}”`, 420, 288);
+
+      ctx.fillStyle = '#10b981';
+      ctx.font = 'bold 14px monospace';
+      ctx.fillText(`VERIFIED COMMUNITY PLEDGE · ${new Date().toLocaleDateString()}`, 420, 396);
+    }
+
+    function downloadCertificate() {
+      const canvas = document.getElementById('certCanvas');
+      const a = document.createElement('a');
+      a.download = 'EcoWorld-Certificate.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      showToast('High-resolution PNG certificate downloaded!');
+    }
+
+    /* =====================================================================
+       5. 3D INFOGRAPHICS GALLERY, STREAK & QUIZ
+       ===================================================================== */
+    const INFOGRAPHIC_DATA = [
+      {
+        title: 'Ocean Plastic Reduction',
+        stat: '8M+ Tons / Yr',
+        summary: 'Over 8 million metric tons of plastic enter marine ecosystems each year. Carrying a reusable bottle and cloth bag eliminates ~220 disposable items per person annually.',
+        detail: 'Microplastics have been detected across 90% of marine surface waters. Replacing single-use PET bottles and polythene bags cuts personal plastic waste by over 78% within 30 days.',
+        c1: '#10b981',
+        c2: '#064e3b',
+        accent: '#34d399'
+      },
+      {
+        title: 'Household Water & Power Savings',
+        stat: '-30% Grid Waste',
+        summary: 'Unplugging standby electronics, switching to LEDs, and fixing dripping taps cuts residential energy and water waste by up to 30% annually.',
+        detail: 'Standby power ("vampire draw") from chargers, consoles, and entertainment systems accounts for nearly 10% of household electricity bills. Smart power strips eliminate this waste effortlessly.',
+        c1: '#8b5cf6',
+        c2: '#2e1065',
+        accent: '#c084fc'
+      },
+      {
+        title: 'Native Tree Carbon Capture',
+        stat: '22 kg CO₂ / Tree',
+        summary: 'A single mature native tree absorbs ~22 kg (48.5 lbs) of CO₂ each year while filtering urban air pollutants and cooling local microclimates.',
+        detail: 'Native species like Neem, Pongamia, and Banyan require 60% less irrigation than exotic ornamentals while supporting 4x more local pollinator and bird biodiversity.',
+        c1: '#059669',
+        c2: '#1e1b4b',
+        accent: '#34d399'
+      },
+      {
+        title: 'Circular Economy & Recycling',
+        stat: '95% Energy Saved',
+        summary: 'Segregating wet organics for compost and recycling aluminum, glass, and paper saves up to 95% of manufacturing energy and prevents landfill methane.',
+        detail: 'Organic food scraps make up over 50% of municipal waste. Home composting turns kitchen waste into nutrient-rich soil conditioner in just 45 days.',
+        c1: '#7c3aed',
+        c2: '#064e3b',
+        accent: '#c084fc'
+      }
+    ];
+
+    function buildIsometricInfographicSVG(item, idx) {
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 220">
+        <defs>
+          <linearGradient id="bg${idx}" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${item.c1}"/>
+            <stop offset="100%" stop-color="${item.c2}"/>
+          </linearGradient>
+        </defs>
+        <rect width="380" height="220" fill="url(#bg${idx})"/>
+        <!-- 3D Isometric Cube / Pedestal -->
+        <polygon points="190,34 252,68 190,102 128,68" fill="rgba(255,255,255,0.24)" stroke="${item.accent}" stroke-width="1.5"/>
+        <polygon points="128,68 190,102 190,152 128,118" fill="rgba(7,13,11,0.34)"/>
+        <polygon points="252,68 190,102 190,152 252,118" fill="rgba(139,92,246,0.32)"/>
+        <text x="190" y="74" font-family="monospace" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">${item.stat}</text>
+        <text x="190" y="178" font-family="sans-serif" font-size="16" font-weight="bold" fill="#ffffff" text-anchor="middle">${item.title}</text>
+        <text x="190" y="200" font-family="monospace" font-size="10" fill="#d1fae5" text-anchor="middle">ECOWORLD 3D INFOGRAPHIC · #0${idx + 1}</text>
+      </svg>`;
+    }
+
+    function renderInfographics() {
+      const grid = document.getElementById('infographicsGrid');
+      grid.innerHTML = INFOGRAPHIC_DATA.map((item, idx) => {
+        const svgMarkup = buildIsometricInfographicSVG(item, idx);
+        const encoded = 'data:image/svg+xml;utf8,' + encodeURIComponent(svgMarkup);
+
+        return `
+          <figure class="info-card tilt-3d">
+            <img src="${encoded}" alt="${escapeHtml(item.title)}" style="width:100%; height:auto; display:block;" />
+            <figcaption style="padding:1rem; display:flex; flex-direction:column; gap:0.75rem;">
+              <p style="font-size:0.82rem; color:var(--text-secondary);">${escapeHtml(item.summary)}</p>
+              <div style="display:flex; flex-wrap:wrap; gap:0.45rem;">
+                <button type="button" class="btn btn-purple btn-sm" onclick="inspectInfographic(${idx})">🔍 Inspect 3D</button>
+                <a href="${encoded}" download="EcoWorld-Infographic-${idx + 1}.svg" class="btn btn-emerald btn-sm">⬇ SVG</a>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="downloadInfographicPNG(${idx})">⬇ PNG</button>
+              </div>
+            </figcaption>
+          </figure>
+        `;
+      }).join('');
+      initTiltCards();
+    }
+
+    function inspectInfographic(idx) {
+      const item = INFOGRAPHIC_DATA[idx];
+      const svgMarkup = buildIsometricInfographicSVG(item, idx);
+      document.getElementById('inspectTitle').textContent = `${item.title} (${item.stat})`;
+      document.getElementById('inspectVisualWrap').innerHTML = svgMarkup;
+      document.getElementById('inspectBody').textContent = item.detail;
+      document.getElementById('inspectDownloadPngBtn').onclick = () => downloadInfographicPNG(idx);
+      document.getElementById('infoInspectModal').classList.add('open');
+    }
+
+    function downloadInfographicPNG(idx) {
+      const item = INFOGRAPHIC_DATA[idx];
+      const svgMarkup = buildIsometricInfographicSVG(item, idx);
+      const img = new Image();
+      const svgBlob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 760;
+        canvas.height = 440;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, 760, 440);
+        URL.revokeObjectURL(url);
+
+        const a = document.createElement('a');
+        a.download = `EcoWorld-Infographic-${idx + 1}.png`;
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+        showToast(`Downloaded "${item.title}" as PNG.`);
+      };
+      img.src = url;
+    }
+
+    function renderStreak() {
+      const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      const row = document.getElementById('streakDaysGrid');
+      document.getElementById('streakBadge').textContent = `🔥 ${prefs.streak} Days`;
+
+      row.innerHTML = days.map((d, i) => {
+        const done = i < prefs.streak;
+        return `<div class="day-pill ${done ? 'done' : ''}" onclick="completeCheckIn()">${d}<br>${done ? '✓' : '·'}</div>`;
+      }).join('');
+
+      const btn = document.getElementById('checkInBtn');
+      if (prefs.checkedIn) btn.textContent = '🌟 Checked In Today! Streak Active';
+    }
+
+    function completeCheckIn() {
+      if (prefs.checkedIn) {
+        showToast('Today’s Eco Check-In is already complete!');
+        return;
+      }
+      prefs.checkedIn = true;
+      prefs.streak = Math.min(7, prefs.streak + 1);
+      prefs.xp += 50;
+      saveToStorage();
+      renderStreak();
+      syncDashboardAndWall();
+      showToast('Daily Eco Check-In complete! +50 XP awarded.');
+    }
+
+    function renderQuiz() {
+      const item = QUIZ_BANK[quizIdx];
+      document.getElementById('quizPrompt').textContent = item.q;
+      document.getElementById('quizResult').textContent = '';
+    }
+
+    function answerQuiz(choice) {
+      const item = QUIZ_BANK[quizIdx];
+      const resEl = document.getElementById('quizResult');
+      if (choice === item.ans) {
+        prefs.xp += 15;
+        saveToStorage();
+        syncDashboardAndWall();
+        resEl.style.color = 'var(--emerald-400)';
+        resEl.textContent = '✓ Correct (+15 XP)! ' + item.note;
+      } else {
+        resEl.style.color = 'var(--purple-400)';
+        resEl.textContent = '✕ Not quite: ' + item.note;
+      }
+    }
+
+    function nextQuiz() {
+      quizIdx = (quizIdx + 1) % QUIZ_BANK.length;
+      renderQuiz();
+    }
+
+    /* =====================================================================
+       6. IMPACT SIMULATOR CALCULATIONS & CHART
+       ===================================================================== */
+    let simState = { trees: 14, plasticDays: 22, commuteKm: 45, energyPct: 40 };
+
+    function runSimulator() {
+      const trees = Number(document.getElementById('simTreesSlider').value);
+      const plasticDays = Number(document.getElementById('simPlasticSlider').value);
+      const commuteKm = Number(document.getElementById('simCommuteSlider').value);
+      const energyPct = Number(document.getElementById('simEnergySlider').value);
+
+      simState = { trees, plasticDays, commuteKm, energyPct };
+
+      document.getElementById('simTreesVal').textContent = `${trees} trees`;
+      document.getElementById('simPlasticVal').textContent = `${plasticDays} days`;
+      document.getElementById('simCommuteVal').textContent = formatDistance(commuteKm);
+      document.getElementById('simEnergyVal').textContent = `${energyPct}%`;
+
+      // Formulas preserved cleanly
+      const co2Trees = Math.round(trees * 22);
+      const co2Plastic = Math.round(plasticDays * 8.2);
+      const co2Commute = Math.round(commuteKm * 9.3);
+      const co2Energy = Math.round(energyPct * 8.5);
+
+      const annualCo2 = co2Trees + co2Plastic + co2Commute + co2Energy;
+      const annualPlastic = Math.round(plasticDays * 24);
+      const annualWater = Math.round(trees * 450 + plasticDays * 320 + energyPct * 120);
+
+      document.getElementById('simOutCo2').textContent = formatMass(annualCo2);
+      document.getElementById('simOutPlastic').textContent = annualPlastic.toLocaleString() + ' items';
+      document.getElementById('simOutWater').textContent = formatVolume(annualWater);
+      document.getElementById('sim10YrPill').textContent = `10-Yr Projection: ${formatMass(annualCo2 * 10)} CO₂`;
+      document.getElementById('eco3dStatus').textContent = `${trees} Trees · ${energyPct}% Clean Grid`;
+
+      updateEcosystem3DTargets();
+      drawSimChart([
+        { label: 'Trees', val: co2Trees, color: '#10b981' },
+        { label: 'Plastic-Free', val: co2Plastic, color: '#8b5cf6' },
+        { label: 'Commute', val: co2Commute, color: '#34d399' },
+        { label: 'Clean Grid', val: co2Energy, color: '#c084fc' }
+      ]);
+    }
+
+    function drawSimChart(bars) {
+      const canvas = document.getElementById('simChartCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const maxVal = Math.max(400, ...bars.map(b => b.val));
+      const padLeft = 48;
+      const padBottom = 32;
+      const chartH = h - padBottom - 22;
+      const slotW = (w - padLeft - 20) / bars.length;
+
+      ctx.strokeStyle = 'rgba(167, 184, 178, 0.22)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padLeft, 14);
+      ctx.lineTo(padLeft, h - padBottom);
+      ctx.lineTo(w - 15, h - padBottom);
+      ctx.stroke();
+
+      bars.forEach((b, i) => {
+        const barW = slotW * 0.52;
+        const x = padLeft + i * slotW + (slotW - barW) / 2;
+        const barH = (b.val / maxVal) * chartH;
+        const y = h - padBottom - barH;
+
+        ctx.fillStyle = b.color;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x, y, barW, barH, [6, 6, 0, 0]);
+        else ctx.rect(x, y, barW, barH);
+        ctx.fill();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 11px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(formatMass(b.val), x + barW / 2, y - 6);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '12px sans-serif';
+        ctx.fillText(b.label, x + barW / 2, h - 10);
+      });
+    }
+
+    function commitSimulatedPledge() {
+      const annualCo2 = Math.round(
+        simState.trees * 22 + simState.plasticDays * 8.2 + simState.commuteKm * 9.3 + simState.energyPct * 8.5
+      );
+      const annualPlastic = Math.round(simState.plasticDays * 24);
+      const annualWater = Math.round(simState.trees * 450 + simState.plasticDays * 320 + simState.energyPct * 120);
+
+      addPledgeRecord(
+        prefs.userName || 'EcoWorld Explorer',
+        'Clean Energy',
+        `Custom 3D Ecosystem Plan (${simState.trees} trees, ${simState.energyPct}% clean power) saving ${formatMass(annualCo2)} CO₂/yr`,
+        annualCo2,
+        annualPlastic,
+        annualWater
+      );
+      switchView('dashboard');
+    }
+
+    /* =====================================================================
+       7. HERO 3D EARTH — THREE.JS (PROCEDURAL TEXTURES + GLSL ATMOSPHERE)
+       ===================================================================== */
+    let earthScene, earthCamera, earthRenderer, earthGroup, cloudMesh, earthTargetRot = { x: 0.18, y: -0.6 };
+    let earthCurrentRot = { x: 0.18, y: -0.6 };
+    let earthTargetZoom = 3.35;
+    let earthMouseParallax = { x: 0, y: 0 };
+    let biomeBeaconMeshes = [];
+
+    function latLonToVec3(latDeg, lonDeg, radius) {
+      const phi = (90 - latDeg) * (Math.PI / 180);
+      const theta = (lonDeg + 180) * (Math.PI / 180);
+      const x = -(radius * Math.sin(phi) * Math.cos(theta));
+      const z = radius * Math.sin(phi) * Math.sin(theta);
+      const y = radius * Math.cos(phi);
+      return new THREE.Vector3(x, y, z);
+    }
+
+    function createProceduralEarthTextures() {
+      const w = 512;
+      const h = 256;
+
+      // Diffuse + Specular + Bump Canvases
+      const diffCanvas = document.createElement('canvas');
+      diffCanvas.width = w;
+      diffCanvas.height = h;
+      const dCtx = diffCanvas.getContext('2d');
+
+      const bumpCanvas = document.createElement('canvas');
+      bumpCanvas.width = w;
+      bumpCanvas.height = h;
+      const bCtx = bumpCanvas.getContext('2d');
+
+      // Deep Cosmic-Emerald Ocean Base
+      const oceanGrad = dCtx.createLinearGradient(0, 0, 0, h);
+      oceanGrad.addColorStop(0, '#0c2738');
+      oceanGrad.addColorStop(0.5, '#091d2c');
+      oceanGrad.addColorStop(1, '#0c2738');
+      dCtx.fillStyle = oceanGrad;
+      dCtx.fillRect(0, 0, w, h);
+
+      bCtx.fillStyle = '#181818';
+      bCtx.fillRect(0, 0, w, h);
+
+      // Stylized Organic Continents (Americas, Eurasia, Africa, Australia, Antarctica)
+      const continents = [
+        { x: 118, y: 78, rx: 46, ry: 36, rot: -0.3 },  // North America
+        { x: 146, y: 158, rx: 28, ry: 44, rot: 0.2 },  // South America
+        { x: 266, y: 132, rx: 34, ry: 46, rot: -0.1 }, // Africa
+        { x: 298, y: 72, rx: 68, ry: 34, rot: 0.08 },  // Eurasia
+        { x: 405, y: 168, rx: 28, ry: 20, rot: -0.2 }, // Australia
+        { x: 256, y: 246, rx: 240, ry: 12, rot: 0 }    // Antarctica
+      ];
+
+      continents.forEach((c, idx) => {
+        dCtx.save();
+        dCtx.translate(c.x, c.y);
+        dCtx.rotate(c.rot);
+
+        const landGrad = dCtx.createRadialGradient(0, 0, 4, 0, 0, Math.max(c.rx, c.ry));
+        landGrad.addColorStop(0, '#34d399');
+        landGrad.addColorStop(0.65, '#10b981');
+        landGrad.addColorStop(1, '#047857');
+
+        dCtx.fillStyle = idx === 5 ? '#cbd5e1' : landGrad;
+        dCtx.beginPath();
+        for (let a = 0; a <= Math.PI * 2; a += 0.25) {
+          const jitter = 0.84 + 0.22 * Math.sin(a * 4 + idx);
+          const px = Math.cos(a) * c.rx * jitter;
+          const py = Math.sin(a) * c.ry * jitter;
+          if (a === 0) dCtx.moveTo(px, py);
+          else dCtx.lineTo(px, py);
+        }
+        dCtx.closePath();
+        dCtx.fill();
+        dCtx.restore();
+
+        // Bump Elevation
+        bCtx.save();
+        bCtx.translate(c.x, c.y);
+        bCtx.rotate(c.rot);
+        bCtx.fillStyle = '#b5b5b5';
+        bCtx.beginPath();
+        bCtx.ellipse(0, 0, c.rx * 0.85, c.ry * 0.85, 0, 0, Math.PI * 2);
+        bCtx.fill();
+        bCtx.restore();
+      });
+
+      // Cloud Layer Texture
+      const cloudCanvas = document.createElement('canvas');
+      cloudCanvas.width = w;
+      cloudCanvas.height = h;
+      const cCtx = cloudCanvas.getContext('2d');
+      cCtx.clearRect(0, 0, w, h);
+
+      for (let i = 0; i < 65; i++) {
+        const cx = (i * 73) % w;
+        const cy = 22 + ((i * 41) % (h - 44));
+        const rw = 24 + (i % 5) * 10;
+        const rh = 6 + (i % 3) * 3;
+        const grad = cCtx.createRadialGradient(cx, cy, 2, cx, cy, rw);
+        grad.addColorStop(0, 'rgba(255, 255, 255, 0.42)');
+        grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        cCtx.fillStyle = grad;
+        cCtx.beginPath();
+        cCtx.ellipse(cx, cy, rw, rh, 0, 0, Math.PI * 2);
+        cCtx.fill();
+      }
+
+      return {
+        map: new THREE.CanvasTexture(diffCanvas),
+        bumpMap: new THREE.CanvasTexture(bumpCanvas),
+        cloudMap: new THREE.CanvasTexture(cloudCanvas)
+      };
+    }
+
+    function selectBiome(idx) {
+      activeBiomeIdx = idx;
+      const b = BIOMES[idx];
+      document.getElementById('biomeName').textContent = b.name;
+      document.getElementById('biomeStat').textContent = b.stat;
+      document.getElementById('biomeInfo').textContent = b.info;
+
+      document.querySelectorAll('.biome-pill-btn').forEach((btn, i) => {
+        btn.classList.toggle('active', i === idx);
+      });
+
+      // Rotate Earth smoothly toward the selected biome longitude/latitude
+      earthTargetRot.y = -((b.lon + 90) * Math.PI) / 180;
+      earthTargetRot.x = Math.max(-0.65, Math.min(0.65, (b.lat * Math.PI) / 180));
+    }
+
+    function pledgeSelectedBiome() {
+      const b = BIOMES[activeBiomeIdx];
+      quickLogHabit(b.category, `${b.name}: ${b.action}`, 260, 45, 1800);
+    }
+
+    function zoomEarthCamera(delta) {
+      earthTargetZoom = Math.max(2.3, Math.min(4.7, earthTargetZoom + delta));
+    }
+
+    function resetEarthCamera() {
+      earthTargetZoom = 3.35;
+      selectBiome(0);
+    }
+
+    function resizeHeroEarth3D() {
+      const container = document.getElementById('heroEarthContainer');
+      if (!container || !earthRenderer || !earthCamera) return;
+      const w = container.clientWidth || 500;
+      const h = container.clientHeight || 410;
+      earthCamera.aspect = w / h;
+      earthCamera.updateProjectionMatrix();
+      const dpr = prefs.quality === 'eco' ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+      earthRenderer.setPixelRatio(dpr);
+      earthRenderer.setSize(w, h);
+    }
+
+    function initHeroEarth3D() {
+      const container = document.getElementById('heroEarthContainer');
+      const fallback = document.getElementById('earthFallback');
+      if (!container || typeof THREE === 'undefined') {
+        if (fallback) fallback.style.display = 'flex';
+        return;
+      }
+
+      try {
+        earthScene = new THREE.Scene();
+        const w = container.clientWidth || 500;
+        const h = container.clientHeight || 410;
+
+        earthCamera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+        earthCamera.position.set(0, 0, earthTargetZoom);
+
+        earthRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+        const dpr = prefs.quality === 'eco' ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+        earthRenderer.setPixelRatio(dpr);
+        earthRenderer.setSize(w, h);
+        container.insertBefore(earthRenderer.domElement, container.firstChild);
+
+        // Emerald & Royal Purple Three-Point Lighting
+        const ambient = new THREE.AmbientLight(0xd1fae5, 0.55);
+        earthScene.add(ambient);
+
+        const emeraldKey = new THREE.DirectionalLight(0x34d399, 1.45);
+        emeraldKey.position.set(4, 2.5, 4);
+        earthScene.add(emeraldKey);
+
+        const purpleRim = new THREE.DirectionalLight(0xa855f7, 1.35);
+        purpleRim.position.set(-4, -2, -3);
+        earthScene.add(purpleRim);
+
+        earthGroup = new THREE.Group();
+        earthScene.add(earthGroup);
+
+        // 1. Earth Sphere with Procedural Textures
+        const textures = createProceduralEarthTextures();
+        const earthGeo = new THREE.SphereGeometry(1.05, 48, 48);
+        const earthMat = new THREE.MeshPhongMaterial({
+          map: textures.map,
+          bumpMap: textures.bumpMap,
+          bumpScale: 0.03,
+          specular: new THREE.Color(0x34d399),
+          shininess: 22
+        });
+        const earthMesh = new THREE.Mesh(earthGeo, earthMat);
+        earthGroup.add(earthMesh);
+
+        // 2. Semi-Transparent Rotating Cloud Sphere
+        const cloudGeo = new THREE.SphereGeometry(1.075, 40, 40);
+        const cloudMat = new THREE.MeshLambertMaterial({
+          map: textures.cloudMap,
+          transparent: true,
+          opacity: 0.72,
+          depthWrite: false
+        });
+        cloudMesh = new THREE.Mesh(cloudGeo, cloudMat);
+        earthGroup.add(cloudMesh);
+
+        // 3. Custom GLSL Fresnel Atmospheric Glow Shader (Emerald -> Purple)
+        const atmosGeo = new THREE.SphereGeometry(1.16, 48, 48);
+        const atmosMat = new THREE.ShaderMaterial({
+          transparent: true,
+          side: THREE.BackSide,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+          uniforms: {
+            colorEmerald: { value: new THREE.Color(0x10b981) },
+            colorPurple: { value: new THREE.Color(0x8b5cf6) }
+          },
+          vertexShader: `
+            varying vec3 vNormal;
+            varying vec3 vPositionNormal;
+            void main() {
+              vNormal = normalize(normalMatrix * normal);
+              vPositionNormal = normalize((modelViewMatrix * vec4(position, 1.0)).xyz);
+              gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            }
+          `,
+          fragmentShader: `
+            uniform vec3 colorEmerald;
+            uniform vec3 colorPurple;
+            varying vec3 vNormal;
+            varying vec3 vPositionNormal;
+            void main() {
+              float intensity = pow(0.68 - dot(vNormal, vPositionNormal), 3.0);
+              vec3 mixed = mix(colorPurple, colorEmerald, clamp(vNormal.y * 0.5 + 0.5, 0.0, 1.0));
+              gl_FragColor = vec4(mixed, intensity * 0.95);
+            }
+          `
+        });
+        earthGroup.add(new THREE.Mesh(atmosGeo, atmosMat));
+
+        // 4. Orbital Royal-Purple Energy Ring
+        const ringGeo = new THREE.TorusGeometry(1.52, 0.012, 12, 96);
+        const ringMat = new THREE.MeshBasicMaterial({ color: 0xa855f7, transparent: true, opacity: 0.55 });
+        const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+        ringMesh.rotation.x = Math.PI * 0.38;
+        ringMesh.rotation.y = 0.25;
+        earthGroup.add(ringMesh);
+
+        // 5. 4 Clickable Biome Beacons Anchored on Globe
+        biomeBeaconMeshes = [];
+        BIOMES.forEach((b, idx) => {
+          const pos = latLonToVec3(b.lat, b.lon, 1.08);
+          const beaconGroup = new THREE.Group();
+          beaconGroup.position.copy(pos);
+          beaconGroup.lookAt(pos.clone().multiplyScalar(2));
+
+          const core = new THREE.Mesh(
+            new THREE.SphereGeometry(0.045, 16, 16),
+            new THREE.MeshBasicMaterial({ color: idx % 2 === 0 ? 0x34d399 : 0xc084fc })
+          );
+          core.userData = { biomeIndex: idx };
+
+          const halo = new THREE.Mesh(
+            new THREE.RingGeometry(0.055, 0.085, 24),
+            new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true, opacity: 0.8 })
+          );
+          halo.userData = { biomeIndex: idx };
+
+          beaconGroup.add(core, halo);
+          earthGroup.add(beaconGroup);
+          biomeBeaconMeshes.push(core, halo);
+        });
+
+        // 6. Orbiting 3D Curved Leaves
+        const leafGeo = new THREE.ConeGeometry(0.045, 0.13, 4);
+        leafGeo.scale(1, 1, 0.25);
+        const leafMat = new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x059669, emissiveIntensity: 0.4 });
+        const leaves = [];
+        for (let i = 0; i < 10; i++) {
+          const leaf = new THREE.Mesh(leafGeo, leafMat);
+          const angle = (i / 10) * Math.PI * 2;
+          leaf.userData = { angle, radius: 1.38 + (i % 3) * 0.14, yOff: ((i % 5) - 2) * 0.22, speed: 0.45 + (i % 3) * 0.15 };
+          earthScene.add(leaf);
+          leaves.push(leaf);
+        }
+
+        // 7. Animated Wing-Flapping 3D Butterflies
+        const butterflies = [];
+        const wingGeo = new THREE.PlaneGeometry(0.09, 0.12);
+        for (let i = 0; i < 4; i++) {
+          const bGroup = new THREE.Group();
+          const wingMat = new THREE.MeshBasicMaterial({
+            color: i % 2 === 0 ? 0xc084fc : 0x34d399,
+            side: THREE.DoubleSide
+          });
+          const leftWing = new THREE.Mesh(wingGeo, wingMat);
+          leftWing.position.x = -0.045;
+          const rightWing = new THREE.Mesh(wingGeo, wingMat);
+          rightWing.position.x = 0.045;
+          bGroup.add(leftWing, rightWing);
+          bGroup.userData = { leftWing, rightWing, phase: i * 1.6, radius: 1.56 + i * 0.08 };
+          earthScene.add(bGroup);
+          butterflies.push(bGroup);
+        }
+
+        // 8. 3D Recycling Ribbon Torus-Knot Emblem
+        const recycleKnot = new THREE.Mesh(
+          new THREE.TorusKnotGeometry(0.11, 0.025, 48, 8, 2, 3),
+          new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x10b981, emissiveIntensity: 0.5 })
+        );
+        recycleKnot.position.set(1.48, 0.92, 0.2);
+        earthScene.add(recycleKnot);
+
+        // 9. Glowing Emerald & Purple Particles
+        const partCount = 110;
+        const partPositions = new Float32Array(partCount * 3);
+        const partColors = new Float32Array(partCount * 3);
+        const cEm = new THREE.Color(0x34d399);
+        const cPu = new THREE.Color(0xa855f7);
+
+        for (let i = 0; i < partCount; i++) {
+          const r = 1.45 + Math.random() * 1.15;
+          const theta = Math.random() * Math.PI * 2;
+          const phi = Math.acos(2 * Math.random() - 1);
+          partPositions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+          partPositions[i * 3 + 1] = r * Math.cos(phi);
+          partPositions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+
+          const col = i % 2 === 0 ? cEm : cPu;
+          partColors[i * 3] = col.r;
+          partColors[i * 3 + 1] = col.g;
+          partColors[i * 3 + 2] = col.b;
+        }
+        const partGeo = new THREE.BufferGeometry();
+        partGeo.setAttribute('position', new THREE.BufferAttribute(partPositions, 3));
+        partGeo.setAttribute('color', new THREE.BufferAttribute(partColors, 3));
+        const partMat = new THREE.PointsMaterial({ size: 0.036, vertexColors: true, transparent: true, opacity: 0.85 });
+        const particleCloud = new THREE.Points(partGeo, partMat);
+        earthScene.add(particleCloud);
+
+        // Pointer Drag, Hover Parallax & Raycast Click on Biome Beacons
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+        let isDragging = false;
+        let dragMoved = false;
+        let prevX = 0;
+        let prevY = 0;
+
+        container.addEventListener('pointerdown', (e) => {
+          isDragging = true;
+          dragMoved = false;
+          prevX = e.clientX;
+          prevY = e.clientY;
+        });
+
+        window.addEventListener('pointerup', () => { isDragging = false; });
+
+        container.addEventListener('pointermove', (e) => {
+          const rect = container.getBoundingClientRect();
+          pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+          earthMouseParallax.x = pointer.x * 0.16;
+          earthMouseParallax.y = pointer.y * 0.12;
+
+          if (isDragging) {
+            const dx = e.clientX - prevX;
+            const dy = e.clientY - prevY;
+            if (Math.abs(dx) > 2 || Math.abs(dy) > 2) dragMoved = true;
+            earthTargetRot.y += dx * 0.008;
+            earthTargetRot.x = Math.max(-0.85, Math.min(0.85, earthTargetRot.x + dy * 0.007));
+            prevX = e.clientX;
+            prevY = e.clientY;
+          } else {
+            raycaster.setFromCamera(pointer, earthCamera);
+            const hits = raycaster.intersectObjects(biomeBeaconMeshes);
+            container.style.cursor = hits.length > 0 ? 'pointer' : 'grab';
+          }
+        });
+
+        container.addEventListener('click', (e) => {
+          if (dragMoved) return;
+          const rect = container.getBoundingClientRect();
+          pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(pointer, earthCamera);
+          const hits = raycaster.intersectObjects(biomeBeaconMeshes);
+          if (hits.length > 0 && typeof hits[0].object.userData.biomeIndex === 'number') {
+            selectBiome(hits[0].object.userData.biomeIndex);
+            showToast(`Focused 3D Biome: ${BIOMES[hits[0].object.userData.biomeIndex].name}`);
+          }
+        });
+
+        window.addEventListener('resize', resizeHeroEarth3D);
+
+        const clock = new THREE.Clock();
+        function animateEarth() {
+          requestAnimationFrame(animateEarth);
+          if (document.hidden || activeView !== 'dashboard' || prefs.quality === 'off') return;
+
+          const elapsed = clock.getElapsedTime();
+          earthTargetRot.y += 0.0022;
+
+          // Smooth damping + mouse & scroll parallax
+          const scrollOffset = Math.min(0.35, window.scrollY * 0.0005);
+          earthCurrentRot.y += (earthTargetRot.y + earthMouseParallax.x - earthCurrentRot.y) * 0.08;
+          earthCurrentRot.x += (earthTargetRot.x - earthMouseParallax.y + scrollOffset - earthCurrentRot.x) * 0.08;
+
+          earthGroup.rotation.y = earthCurrentRot.y;
+          earthGroup.rotation.x = earthCurrentRot.x;
+          cloudMesh.rotation.y += 0.0012;
+
+          earthCamera.position.z += (earthTargetZoom - earthCamera.position.z) * 0.09;
+
+          // Orbiting leaves
+          leaves.forEach(lf => {
+            const a = lf.userData.angle + elapsed * lf.userData.speed;
+            lf.position.set(
+              Math.cos(a) * lf.userData.radius,
+              lf.userData.yOff + Math.sin(elapsed * 1.8 + a) * 0.08,
+              Math.sin(a) * lf.userData.radius
+            );
+            lf.rotation.x = elapsed * 1.5;
+            lf.rotation.z = a;
+          });
+
+          // Flapping butterflies
+          butterflies.forEach(bf => {
+            const a = bf.userData.phase + elapsed * 0.55;
+            bf.position.set(
+              Math.cos(a) * bf.userData.radius,
+              Math.sin(elapsed * 2 + bf.userData.phase) * 0.45,
+              Math.sin(a) * bf.userData.radius
+            );
+            bf.lookAt(0, bf.position.y, 0);
+            const flap = Math.sin(elapsed * 14 + bf.userData.phase) * 0.65;
+            bf.userData.leftWing.rotation.y = flap;
+            bf.userData.rightWing.rotation.y = -flap;
+          });
+
+          recycleKnot.rotation.y = elapsed * 0.9;
+          recycleKnot.position.y = 0.92 + Math.sin(elapsed * 2) * 0.06;
+          particleCloud.rotation.y = -elapsed * 0.08;
+
+          earthRenderer.render(earthScene, earthCamera);
+        }
+        animateEarth();
+      } catch (err) {
+        console.warn('WebGL fallback triggered for Hero Earth:', err);
+        if (fallback) fallback.style.display = 'flex';
+      }
+    }
+
+    /* =====================================================================
+       8. 3D MINIATURE ECOSYSTEM DIORAMA — THREE.JS (IMPACT SIMULATOR)
+       ===================================================================== */
+    let ecoScene, ecoCamera, ecoRenderer, ecoGroup, ecoTrees = [], ecoPond, ecoDroplets = [], ecoBlades = [], ecoSolarGlow;
+    let ecoRot = { x: 0.34, y: 0.5 };
+
+    function updateEcosystem3DTargets() {
+      if (!ecoScene) return;
+      const visibleTreeCount = Math.min(24, Math.max(1, Math.round((simState.trees / 50) * 24)));
+      ecoTrees.forEach((tree, i) => {
+        tree.visible = i < visibleTreeCount;
+        const scale = 0.75 + (simState.trees / 50) * 0.55;
+        tree.scale.setScalar(scale);
+      });
+
+      if (ecoPond) {
+        const pondScale = 0.55 + (simState.plasticDays / 30) * 0.55;
+        ecoPond.scale.set(pondScale, 1, pondScale);
+      }
+
+      if (ecoSolarGlow) {
+        ecoSolarGlow.emissiveIntensity = 0.15 + (simState.energyPct / 100) * 1.1;
+      }
+    }
+
+    function resizeEcosystem3D() {
+      const container = document.getElementById('ecosystem3dCanvas');
+      if (!container || !ecoRenderer || !ecoCamera) return;
+      const w = container.clientWidth || 520;
+      const h = container.clientHeight || 350;
+      ecoCamera.aspect = w / h;
+      ecoCamera.updateProjectionMatrix();
+      const dpr = prefs.quality === 'eco' ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+      ecoRenderer.setPixelRatio(dpr);
+      ecoRenderer.setSize(w, h);
+    }
+
+    function initEcosystem3D() {
+      const container = document.getElementById('ecosystem3dCanvas');
+      const fallback = document.getElementById('ecoFallback');
+      if (!container || typeof THREE === 'undefined') {
+        if (fallback) fallback.style.display = 'flex';
+        return;
+      }
+
+      try {
+        ecoScene = new THREE.Scene();
+        const w = container.clientWidth || 520;
+        const h = container.clientHeight || 350;
+
+        ecoCamera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+        ecoCamera.position.set(0, 1.85, 4.4);
+        ecoCamera.lookAt(0, 0.15, 0);
+
+        ecoRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        const dpr = prefs.quality === 'eco' ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+        ecoRenderer.setPixelRatio(dpr);
+        ecoRenderer.setSize(w, h);
+        container.insertBefore(ecoRenderer.domElement, container.firstChild);
+
+        ecoScene.add(new THREE.AmbientLight(0xd1fae5, 0.65));
+        const sunLight = new THREE.DirectionalLight(0x34d399, 1.35);
+        sunLight.position.set(4, 6, 4);
+        ecoScene.add(sunLight);
+
+        const purpleUnder = new THREE.PointLight(0xa855f7, 1.5, 8);
+        purpleUnder.position.set(0, -1.6, 0);
+        ecoScene.add(purpleUnder);
+
+        ecoGroup = new THREE.Group();
+        ecoScene.add(ecoGroup);
+
+        // Floating Island Top Turf + Purple Crystal Base
+        const turf = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.85, 1.75, 0.24, 32),
+          new THREE.MeshStandardMaterial({ color: 0x059669, roughness: 0.7 })
+        );
+        ecoGroup.add(turf);
+
+        const crystalBase = new THREE.Mesh(
+          new THREE.ConeGeometry(1.74, 1.35, 12),
+          new THREE.MeshStandardMaterial({ color: 0x6d28d9, emissive: 0x4c1d95, emissiveIntensity: 0.45, flatShading: true })
+        );
+        crystalBase.rotation.x = Math.PI;
+        crystalBase.position.y = -0.78;
+        ecoGroup.add(crystalBase);
+
+        // Rippling Pond + Glass-Style Water Droplets
+        ecoPond = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.62, 0.62, 0.05, 28),
+          new THREE.MeshPhongMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.35, shininess: 90, transparent: true, opacity: 0.85 })
+        );
+        ecoPond.position.set(-0.45, 0.12, 0.42);
+        ecoGroup.add(ecoPond);
+
+        ecoDroplets = [];
+        const dropGeo = new THREE.SphereGeometry(0.055, 14, 14);
+        const dropMat = new THREE.MeshPhongMaterial({ color: 0x7dd3fc, shininess: 100, transparent: true, opacity: 0.78 });
+        for (let i = 0; i < 6; i++) {
+          const drop = new THREE.Mesh(dropGeo, dropMat);
+          drop.scale.set(0.85, 1.25, 0.85);
+          drop.userData = { baseX: -0.45 + Math.cos(i) * 0.28, baseZ: 0.42 + Math.sin(i) * 0.28, phase: i * 1.1 };
+          ecoGroup.add(drop);
+          ecoDroplets.push(drop);
+        }
+
+        // 24 Procedural 3D Trees (Dynamically Toggled by Tree Slider)
+        ecoTrees = [];
+        const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f });
+        const foliageMat1 = new THREE.MeshStandardMaterial({ color: 0x34d399 });
+        const foliageMat2 = new THREE.MeshStandardMaterial({ color: 0x10b981 });
+
+        for (let i = 0; i < 24; i++) {
+          const tGroup = new THREE.Group();
+          const ang = i * 2.39996;
+          const rad = 0.35 + ((i % 7) / 7) * 1.25;
+          const tx = Math.cos(ang) * rad;
+          const tz = Math.sin(ang) * rad;
+          // Keep pond & turbine pads clear
+          if (Math.hypot(tx + 0.45, tz - 0.42) < 0.72) continue;
+
+          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.04, 0.26, 8), trunkMat);
+          trunk.position.y = 0.24;
+          const crown = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.36, 10), i % 2 === 0 ? foliageMat1 : foliageMat2);
+          crown.position.y = 0.46;
+
+          tGroup.add(trunk, crown);
+          tGroup.position.set(tx, 0, tz);
+          ecoGroup.add(tGroup);
+          ecoTrees.push(tGroup);
+        }
+
+        // 2 Spinning 3D Wind Turbines + Solar Panel Array
+        ecoBlades = [];
+        [
+          { x: 0.95, z: -0.65 },
+          { x: 1.22, z: 0.18 }
+        ].forEach(pos => {
+          const mast = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.02, 0.035, 0.95, 10),
+            new THREE.MeshStandardMaterial({ color: 0xe2e8f0 })
+          );
+          mast.position.set(pos.x, 0.58, pos.z);
+          ecoGroup.add(mast);
+
+          const hub = new THREE.Group();
+          hub.position.set(pos.x, 1.04, pos.z);
+          for (let b = 0; b < 3; b++) {
+            const blade = new THREE.Mesh(
+              new THREE.BoxGeometry(0.03, 0.34, 0.01),
+              new THREE.MeshStandardMaterial({ color: 0x34d399 })
+            );
+            blade.position.y = 0.16;
+            const pivot = new THREE.Group();
+            pivot.rotation.z = (b * Math.PI * 2) / 3;
+            pivot.add(blade);
+            hub.add(pivot);
+          }
+          ecoGroup.add(hub);
+          ecoBlades.push(hub);
+        });
+
+        // Solar Panel Array
+        ecoSolarGlow = new THREE.MeshStandardMaterial({
+          color: 0x3b82f6,
+          emissive: 0x8b5cf6,
+          emissiveIntensity: 0.5,
+          roughness: 0.2
+        });
+        const solarPanel = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.03, 0.38), ecoSolarGlow);
+        solarPanel.position.set(0.68, 0.24, 0.78);
+        solarPanel.rotation.x = 0.38;
+        ecoGroup.add(solarPanel);
+
+        // Drag to Orbit Ecosystem
+        let dragging = false;
+        let lx = 0;
+        container.addEventListener('pointerdown', (e) => { dragging = true; lx = e.clientX; });
+        window.addEventListener('pointerup', () => { dragging = false; });
+        container.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          ecoRot.y += (e.clientX - lx) * 0.01;
+          lx = e.clientX;
+        });
+
+        window.addEventListener('resize', resizeEcosystem3D);
+        updateEcosystem3DTargets();
+
+        const clock = new THREE.Clock();
+        function animateEcosystem() {
+          requestAnimationFrame(animateEcosystem);
+          if (document.hidden || activeView !== 'simulator' || prefs.quality === 'off') return;
+
+          const t = clock.getElapsedTime();
+          ecoRot.y += 0.0035;
+          ecoGroup.rotation.y = ecoRot.y;
+          ecoGroup.position.y = Math.sin(t * 1.6) * 0.05;
+
+          const turbineSpeed = 0.02 + (simState.energyPct / 100) * 0.14;
+          ecoBlades.forEach(hub => { hub.rotation.z -= turbineSpeed; });
+
+          ecoDroplets.forEach(d => {
+            const cycle = (t * 1.4 + d.userData.phase) % 1;
+            d.position.set(d.userData.baseX, 0.18 + Math.sin(cycle * Math.PI) * 0.35, d.userData.baseZ);
+          });
+
+          ecoRenderer.render(ecoScene, ecoCamera);
+        }
+        animateEcosystem();
+      } catch (err) {
+        console.warn('WebGL fallback triggered for 3D Ecosystem:', err);
+        if (fallback) fallback.style.display = 'flex';
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+  </script>
+</body>
+</html>
